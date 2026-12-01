@@ -105,6 +105,25 @@ class BookingForm(forms.ModelForm):
         else:
             self.fields['driving_licence'].required = True
 
+    def clean_driving_licence(self):
+        file = self.cleaned_data.get('driving_licence')
+
+        if file:
+            allowed_extensions = ['.jpg', '.jpeg', '.png', '.pdf']
+            extension = '.' + file.name.rsplit('.', 1)[-1].lower()
+
+            if extension not in allowed_extensions:
+                raise forms.ValidationError(
+                    'Only JPG, JPEG, PNG and PDF files are allowed.'
+                )
+
+            if file.size > 5 * 1024 * 1024:
+                raise forms.ValidationError(
+                    'File size must not exceed 5 MB.'
+                )
+
+        return file
+
     def clean(self):
         cleaned_data = super().clean()
 
