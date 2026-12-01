@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 from django.conf import settings
 from django.utils import timezone
+from django.db.models.functions import Now
 
 
 # 1. Branch Table
@@ -24,7 +25,6 @@ class Car(models.Model):
     car_type = models.CharField(max_length=30)
     seats = models.PositiveIntegerField()
     rent_per_day = models.PositiveIntegerField()
-
     status = models.CharField(max_length=20)
 
     image = models.ImageField(
@@ -93,7 +93,6 @@ class Booking(models.Model):
     pickup_date = models.DateField()
     return_date = models.DateField()
     pickup_location = models.CharField(max_length=100)
-
     payment_method = models.CharField(max_length=20)
     requirements = models.TextField(blank=True)
 
@@ -130,10 +129,14 @@ class Payment(models.Model):
 
     payment_status = models.CharField(
         max_length=20,
-        default='Pending'
+        default='Pending',
+        db_default='Pending'
     )
 
-    payment_date = models.DateTimeField(default=timezone.now)
+    payment_date = models.DateTimeField(
+        default=timezone.now,
+        db_default=Now()
+    )
 
     class Meta:
         constraints = [
@@ -186,7 +189,10 @@ class BookingService(models.Model):
         related_name='booking_services'
     )
 
-    quantity = models.PositiveIntegerField(default=1)
+    quantity = models.PositiveIntegerField(
+        default=1,
+        db_default=1
+    )
 
     class Meta:
         constraints = [
