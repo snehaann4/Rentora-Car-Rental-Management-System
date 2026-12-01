@@ -71,12 +71,13 @@ class BookingForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        # Display ALL cars, including Available and Booked cars.
         self.fields['car_id'].choices = [
             ('', 'Select Car')
         ] + [
             (
                 car.car_id,
-                f'{car.brand} {car.model} - ₹{car.rent_per_day}/day'
+                f'{car.brand} {car.model} - ₹{car.rent_per_day}/day ({car.status})'
             )
             for car in Car.objects.all()
         ]
@@ -137,13 +138,14 @@ class BookingForm(forms.ModelForm):
 
         selected_car = cleaned_data.get('car_id')
 
-        if selected_car and not Car.objects.filter(
-            car_id=selected_car
-        ).exists():
-            self.add_error(
-                'car_id',
-                'Please select a valid car.'
-            )
+        if selected_car:
+            car = Car.objects.filter(car_id=selected_car).first()
+
+            if car is None:
+                self.add_error(
+                    'car_id',
+                    'Please select a valid car.'
+                )
 
         return cleaned_data
 

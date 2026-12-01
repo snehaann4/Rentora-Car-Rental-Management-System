@@ -431,54 +431,60 @@ def booking(request):
 
         if form.is_valid():
 
-            selected_car = Car.objects.filter(
-                car_id=form.cleaned_data['car_id']
-            ).first()
+            selected_service_ids = request.POST.getlist('services')
+            selected_services = []
+            service_error = None
 
-            if selected_car is None:
-                form.add_error(
-                    'car_id',
-                    'Please select a valid car.'
-                )
+            for service_id in selected_service_ids:
+                try:
+                    service = ExtraService.objects.get(
+                        id=int(service_id)
+                    )
 
-            else:
-                selected_service_ids = request.POST.getlist('services')
-                selected_services = []
-                service_error = None
-
-                for service_id in selected_service_ids:
-                    try:
-                        service = ExtraService.objects.get(
-                            id=int(service_id)
+                    quantity = int(
+                        request.POST.get(
+                            f'quantity_{service.id}',
+                            1
                         )
+                    )
 
-                        quantity = int(
-                            request.POST.get(
-                                f'quantity_{service.id}',
-                                1
-                            )
-                        )
-
-                        if quantity <= 0:
-                            service_error = (
-                                'Service quantity must be greater than zero.'
-                            )
-                            break
-
-                        selected_services.append((service, quantity))
-
-                    except (ValueError, TypeError, ExtraService.DoesNotExist):
+                    if quantity <= 0:
                         service_error = (
-                            'One of the selected extra services is invalid.'
+                            'Service quantity must be greater than zero.'
                         )
                         break
 
-                if service_error:
-                    form.add_error(None, service_error)
+                    selected_services.append((service, quantity))
 
-                else:
-                    with transaction.atomic():
+                except (ValueError, TypeError, ExtraService.DoesNotExist):
+                    service_error = (
+                        'One of the selected extra services is invalid.'
+                    )
+                    break
 
+            if service_error:
+                form.add_error(None, service_error)
+
+            else:
+                with transaction.atomic():
+
+                    selected_car = Car.objects.select_for_update().filter(
+                        car_id=form.cleaned_data['car_id']
+                    ).first()
+
+                    if selected_car is None:
+                        form.add_error(
+                            'car_id',
+                            'Please select a valid car.'
+                        )
+
+                    elif (selected_car.status or '').strip().lower() != 'available':
+                        messages.warning(
+                             request,
+                             'The car you selected is already booked or unavailable. Please select another car.'
+                             )
+
+                    else:
                         booking_record = form.save(commit=False)
 
                         booking_record.user = request.user
@@ -515,15 +521,15 @@ def booking(request):
                             payment_status='Pending'
                         )
 
-                    messages.success(
-                        request,
-                        'Booking submitted successfully. Your payment is pending confirmation.'
-                    )
+                        messages.success(
+                            request,
+                            'Booking submitted successfully. Your payment is pending confirmation.'
+                        )
 
-                    response = redirect('cars')
-                    response.set_cookie('last_visited', 'Booking Page')
+                        response = redirect('cars')
+                        response.set_cookie('last_visited', 'Booking Page')
 
-                    return response
+                        return response
 
     else:
         form = BookingForm()
@@ -567,6 +573,15 @@ def update_booking(request, id):
                 form.add_error(
                     'car_id',
                     'Please select a valid car.'
+                )
+
+            elif (
+                selected_car.status.strip().lower() != 'available'
+                and booking_record.rented_car_id != selected_car.id
+            ):
+                form.add_error(
+                    'car_id',
+                    'This car is already booked or unavailable. Please select another car.'
                 )
 
             else:
@@ -699,7 +714,6 @@ def delete_booking(request, id):
         booking_record.delete()
 
     return redirect('cars')
-
 
 
 # Add Car - Admin Only
