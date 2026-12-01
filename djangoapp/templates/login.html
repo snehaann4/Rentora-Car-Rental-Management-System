@@ -1,0 +1,32 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="login-container">
+
+    <div class="login-heading">
+        <h2>Welcome Back!</h2>
+        <p>Login to access your car rental account.</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="login-button">
+            Login
+        </button>
+    </form>
+
+    <div class="login-footer">
+        <p>
+            Don't have an account?
+            <a href="{% url 'signup' %}">Create an Account</a>
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

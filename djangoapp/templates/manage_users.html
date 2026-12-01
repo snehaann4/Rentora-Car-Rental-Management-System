@@ -1,0 +1,123 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=21">
+</head>
+
+<body class="manage-users-page">
+
+<header>
+    <h1>User Management</h1>
+    <p>Manage registered users and their access roles</p>
+    <a href="{% url 'admin_dashboard' %}" class="back-dashboard">
+        ← Back to Admin Dashboard
+    </a>
+</header>
+
+<main class="manage-users-container">
+
+    <div class="manage-users-heading">
+        <h2>Registered Users</h2>
+        <p>View user details, update roles or remove accounts.</p>
+    </div>
+
+    {% if messages %}
+        <div class="user-messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="users-table-wrapper">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Current Role</th>
+                    <th>Change Role</th>
+                    <th>Delete User</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td class="username-cell">{{ user.username }}</td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        {% for group in user.groups.all %}
+                            <span class="role-label">{{ group.name }}</span>
+                        {% empty %}
+                            <span class="role-label no-role">No Role</span>
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        <form method="POST" action="{% url 'manage_users' %}" class="role-form">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                            <select name="role">
+                                <option value="User"
+                                    {% if user.groups.all.0.name == "User" %}selected{% endif %}>
+                                    User
+                                </option>
+
+                                <option value="Admin"
+                                    {% if user.groups.all.0.name == "Admin" %}selected{% endif %}>
+                                    Admin
+                                </option>
+                            </select>
+
+                            <button type="submit" class="update-user-button">
+                                Update
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        {% if not user.is_superuser and user.id != request.user.id %}
+
+                            <form method="POST"
+                                  action="{% url 'delete_user' user.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete {{ user.username }}?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="delete-user-button">
+                                    Delete
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <span class="protected-label">Protected</span>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-users">
+                        No users registered.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+</body>
+</html>

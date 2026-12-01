@@ -1,0 +1,43 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h2>Welcome to User Dashboard</h2>
+
+    <p>
+        Welcome, <strong>{{ request.user.username }}</strong>!
+    </p>
+
+    <p>
+        You are successfully logged in as a User.
+    </p>
+
+    <div class="dashboard-options">
+
+        <h3>What would you like to do?</h3>
+
+        <a href="{% url 'cars' %}">
+            View Available Cars
+        </a>
+
+        <a href="{% url 'booking' %}">
+            Book a Car
+        </a>
+
+    </div>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+
+        <button type="submit">
+            Logout
+        </button>
+    </form>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,79 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rentora - Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=20">
+
+    <style>
+        header h1 {
+            font-family: 'Kaushan Script', cursive;
+            font-size: 42px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body class="admin-dashboard-page">
+
+<header>
+    <h1>RENTORA</h1>
+    <p>Administrator Dashboard</p>
+</header>
+
+<main class="admin-dashboard">
+
+    <div class="admin-welcome">
+        <h2>Welcome, {{ request.user.username }}!</h2>
+        <p>You are successfully logged in as an Administrator.</p>
+    </div>
+
+    <div class="admin-dashboard-heading">
+        <h2>Dashboard Overview</h2>
+        <p>Choose an option below to manage your car rental system.</p>
+    </div>
+
+    <div class="dashboard-buttons">
+
+        <a href="{% url 'manage_users' %}" class="admin-card">
+            <span class="admin-icon">👥</span>
+            <h3>Manage Users</h3>
+            <p>View and manage registered users and their roles.</p>
+        </a>
+
+        <a href="{% url 'cars' %}" class="admin-card">
+            <span class="admin-icon">🚗</span>
+            <h3>View Bookings</h3>
+            <p>Access the car rental booking section.</p>
+        </a>
+
+        <a href="{% url 'manage_database' %}" class="admin-card">
+            <span class="admin-icon">🗄️</span>
+            <h3>Manage Database</h3>
+            <p>View and manage database tables.</p>
+        </a>
+
+        <a href="{% url 'home' %}" class="admin-card">
+            <span class="admin-icon">🏠</span>
+            <h3>Home</h3>
+            <p>Return to the main website.</p>
+        </a>
+
+    </div>
+
+    <div class="admin-logout">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+
+</main>
+
+</body>
+</html>

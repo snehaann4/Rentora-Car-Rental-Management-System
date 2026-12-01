@@ -1,0 +1,469 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentora - Car Rental</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=10">
+
+    <style>
+        header h1 {
+            font-family: 'Kaushan Script', cursive;
+            font-size: 42px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body class="booking-page">
+
+    <!-- Header -->
+    <header>
+        <h1>RENTORA</h1>
+        <p>Your Journey, Your Way.</p>
+
+        {% if user.is_authenticated %}
+            <p>Welcome back, {{ user.username }}!</p>
+        {% elif welcome_message %}
+            <p>{{ welcome_message }}</p>
+        {% endif %}
+
+        {% if last_visited and last_visited != 'None' %}
+            <p>Last visited: {{ last_visited }}</p>
+        {% endif %}
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'cars' %}">Available Cars</a>
+        <a href="{% url 'booking' %}">Booking</a>
+
+        {% if is_admin %}
+            <a href="{% url 'admin_dashboard' %}">← Back to Admin Dashboard</a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}">Signup</a>
+        {% endif %}
+    </nav>
+
+    <!-- Main Content -->
+    <main class="booking-layout">
+
+        <section class="booking-section">
+
+            <h2>
+                {% if booking %}
+                    Update Booking
+                {% else %}
+                    Book Your Car
+                {% endif %}
+            </h2>
+
+            <p class="booking-intro">
+                Complete the details below to reserve your preferred vehicle.
+            </p>
+
+            <form id="bookingForm"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  action="{% if booking %}{% url 'update_booking' booking.id %}{% else %}{% url 'booking' %}{% endif %}">
+
+                {% csrf_token %}
+
+                <h3>Customer Details</h3>
+
+                <label for="{{ form.customer_name.id_for_label }}">Customer Name:</label>
+                {{ form.customer_name }}
+                {{ form.customer_name.errors }}
+
+                <label for="{{ form.email.id_for_label }}">Email:</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+
+                <label for="{{ form.phone.id_for_label }}">Phone:</label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+
+                <h3>Car Selection</h3>
+
+                <label for="id_car_id">Select Car:</label>
+
+                <select name="car_id" id="id_car_id" required>
+                    <option value="" data-rate="0">Select a Car</option>
+
+                    {% for car in cars %}
+                        <option
+                            value="{{ car.car_id }}"
+                            data-rate="{{ car.rent_per_day }}"
+                            {% if form.car_id.value|stringformat:"s" == car.car_id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ car.car_id }} - {{ car.brand }} {{ car.model }}
+                            (₹{{ car.rent_per_day }}/day)
+                        </option>
+                    {% endfor %}
+                </select>
+
+                {{ form.car_id.errors }}
+
+                <h3>Available Extra Services</h3>
+
+                <p>
+                    Choose additional services if required. These are optional.
+                </p>
+
+                {% if services %}
+                    <div class="extra-services-list">
+
+                        {% for service in services %}
+                            <div class="extra-service">
+
+                                <label for="service_{{ service.id }}">
+                                    <input
+                                        type="checkbox"
+                                        name="services"
+                                        id="service_{{ service.id }}"
+                                        value="{{ service.id }}"
+                                        data-price="{{ service.price }}"
+                                        style="width:auto;"
+                                    >
+
+                                    <strong>{{ service.service_name }}</strong>
+                                    - ₹{{ service.price }}
+                                </label>
+
+                                <label for="quantity_{{ service.id }}">
+                                    Quantity:
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="quantity_{{ service.id }}"
+                                    id="quantity_{{ service.id }}"
+                                    min="1"
+                                    value="1"
+                                >
+
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                {% else %}
+                    <p>No extra services are currently available.</p>
+                {% endif %}
+
+                {{ form.non_field_errors }}
+
+                <h3>Rental Details</h3>
+
+                <label for="{{ form.pickup_date.id_for_label }}">Pickup Date:</label>
+                {{ form.pickup_date }}
+                {{ form.pickup_date.errors }}
+
+                <label for="{{ form.return_date.id_for_label }}">Return Date:</label>
+                {{ form.return_date }}
+                {{ form.return_date.errors }}
+
+                <label for="{{ form.pickup_location.id_for_label }}">Pickup Location:</label>
+                {{ form.pickup_location }}
+                {{ form.pickup_location.errors }}
+
+                <h3>Payment Details</h3>
+
+                <label for="{{ form.payment_method.id_for_label }}">Payment Method:</label>
+                {{ form.payment_method }}
+                {{ form.payment_method.errors }}
+
+                <label for="{{ form.requirements.id_for_label }}">Additional Requirements:</label>
+                {{ form.requirements }}
+                {{ form.requirements.errors }}
+
+                <!-- Cost Estimate -->
+                <div id="costEstimate" class="cost-estimate">
+
+                    <h3>Booking Cost Estimate</h3>
+
+                    <p>
+                        Rental Duration:
+                        <strong id="rentalDays">0 days</strong>
+                    </p>
+
+                    <p>
+                        Car Rental Cost:
+                        <strong id="rentalCost">₹0</strong>
+                    </p>
+
+                    <p>
+                        Extra Services Cost:
+                        <strong id="extraCost">₹0</strong>
+                    </p>
+
+                    <hr>
+
+                    <h3>
+                        Estimated Total:
+                        <span id="estimatedTotal">₹0</span>
+                    </h3>
+
+                    <p class="estimate-note">
+                        Rental cost is calculated using the number of rental days
+                        multiplied by the car's daily rate. Extra services are
+                        added separately. Payment remains Pending until confirmed
+                        by the administrator.
+                    </p>
+
+                </div>
+
+                <!-- Driving Licence -->
+                <h3>Driving Licence</h3>
+
+                {% if booking and booking.driving_licence %}
+
+                    <div class="licence-uploaded">
+                        <p>Your driving licence is already uploaded.</p>
+
+                        <a href="{{ booking.driving_licence.url }}" target="_blank">
+                            View Uploaded Licence
+                        </a>
+
+                        <button type="button" onclick="showLicenceInput()">
+                            Change Licence
+                        </button>
+                    </div>
+
+                    <div id="licenceInput" style="display:none;">
+
+                        <label for="id_driving_licence">Choose New Licence:</label>
+                        {{ form.driving_licence }}
+
+                    </div>
+
+                {% else %}
+
+                    <label for="id_driving_licence">
+                        Upload Driving Licence (Required):
+                    </label>
+
+                    {{ form.driving_licence }}
+
+                {% endif %}
+
+                {{ form.driving_licence.errors }}
+
+                <!-- Submit -->
+                <button type="submit" class="booking-submit">
+                    {% if booking %}
+                        Update Booking
+                    {% else %}
+                        Book Now
+                    {% endif %}
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Booking Information -->
+        <aside class="booking-information">
+
+            <h3>Booking Information</h3>
+
+            <p>
+                <strong>01. Customer Details</strong><br>
+                Enter accurate customer information before submitting.
+            </p>
+
+            <p>
+                <strong>02. Choose Your Car</strong><br>
+                Select your preferred vehicle from the available cars.
+            </p>
+
+            <p>
+                <strong>03. Extra Services</strong><br>
+                Add optional services according to your requirements.
+            </p>
+
+            <p>
+                <strong>04. Rental Period</strong><br>
+                Select your pickup date and return date carefully.
+            </p>
+
+            <p>
+                <strong>05. Driving Licence</strong><br>
+                Upload the required driving licence document.
+            </p>
+
+            <p>
+                <strong>06. Payment</strong><br>
+                Your payment status will remain Pending until confirmed
+                by the administrator.
+            </p>
+
+        </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Rentora. All rights reserved.</p>
+    </footer>
+
+    <!-- Safely pass selected services from Django to JavaScript -->
+    {{ selected_services|json_script:"selected-services-data" }}
+
+    <!-- JavaScript -->
+    <script>
+
+        function showLicenceInput() {
+            document.getElementById("licenceInput").style.display = "block";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const carSelect = document.getElementById("id_car_id");
+            const pickupDate = document.getElementById("id_pickup_date");
+            const returnDate = document.getElementById("id_return_date");
+
+            const rentalDaysDisplay = document.getElementById("rentalDays");
+            const rentalCostDisplay = document.getElementById("rentalCost");
+            const extraCostDisplay = document.getElementById("extraCost");
+            const totalDisplay = document.getElementById("estimatedTotal");
+
+            // Restore previously selected services when editing a booking
+            const selectedServicesElement = document.getElementById(
+                "selected-services-data"
+            );
+
+            const selectedServices = selectedServicesElement
+                ? JSON.parse(selectedServicesElement.textContent)
+                : [];
+
+            selectedServices.forEach(function (item) {
+
+                const serviceId = item[0];
+                const quantity = item[1];
+
+                const checkbox = document.getElementById(
+                    "service_" + serviceId
+                );
+
+                const quantityInput = document.getElementById(
+                    "quantity_" + serviceId
+                );
+
+                if (checkbox && quantityInput) {
+                    checkbox.checked = true;
+                    quantityInput.value = quantity;
+                }
+            });
+
+            function formatRupees(amount) {
+                return "₹" + amount.toLocaleString("en-IN");
+            }
+
+            function calculateEstimate() {
+
+                const selectedCar = carSelect.options[carSelect.selectedIndex];
+                const dailyRate = Number(selectedCar.dataset.rate || 0);
+
+                let rentalDays = 0;
+                let rentalCost = 0;
+                let extraCost = 0;
+
+                const pickup = pickupDate.value;
+                const returnValue = returnDate.value;
+
+                if (pickup && returnValue) {
+
+                    const pickupParts = pickup.split("-").map(Number);
+                    const returnParts = returnValue.split("-").map(Number);
+
+                    const startDate = new Date(
+                        pickupParts[0],
+                        pickupParts[1] - 1,
+                        pickupParts[2]
+                    );
+
+                    const endDate = new Date(
+                        returnParts[0],
+                        returnParts[1] - 1,
+                        returnParts[2]
+                    );
+
+                    rentalDays = Math.round(
+                        (endDate - startDate) / (1000 * 60 * 60 * 24)
+                    );
+
+                    if (rentalDays > 0 && dailyRate > 0) {
+                        rentalCost = rentalDays * dailyRate;
+                    }
+                }
+
+                // Calculate extra services
+                const serviceCheckboxes = document.querySelectorAll(
+                    'input[name="services"]:checked'
+                );
+
+                serviceCheckboxes.forEach(function (checkbox) {
+
+                    const price = Number(checkbox.dataset.price || 0);
+                    const serviceId = checkbox.value;
+
+                    const quantityInput = document.getElementById(
+                        "quantity_" + serviceId
+                    );
+
+                    const quantity = Math.max(
+                        1,
+                        Number(quantityInput.value) || 1
+                    );
+
+                    extraCost += price * quantity;
+                });
+
+                const total = rentalCost + extraCost;
+
+                rentalDaysDisplay.textContent =
+                    rentalDays > 0 ? rentalDays + " days" : "Select valid dates";
+
+                rentalCostDisplay.textContent = formatRupees(rentalCost);
+                extraCostDisplay.textContent = formatRupees(extraCost);
+                totalDisplay.textContent = formatRupees(total);
+            }
+
+            carSelect.addEventListener("change", calculateEstimate);
+            pickupDate.addEventListener("change", calculateEstimate);
+            returnDate.addEventListener("change", calculateEstimate);
+
+            document.querySelectorAll(
+                'input[name="services"], input[name^="quantity_"]'
+            ).forEach(function (element) {
+                element.addEventListener("change", calculateEstimate);
+                element.addEventListener("input", calculateEstimate);
+            });
+
+            calculateEstimate();
+
+        });
+
+    </script>
+
+    <script src="{% static 'script.js' %}"></script>
+
+</body>
+</html>

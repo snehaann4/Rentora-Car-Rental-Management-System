@@ -1,0 +1,163 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rentora | Your Journey, Your Way</title>
+
+    <!-- Handwritten Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=2">
+
+    <style>
+        header h1 {
+            font-family: 'Kaushan Script', cursive;
+            font-size: 42px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>RENTORA</h1>
+        <p>Your Journey, Your Way.</p>
+
+        <!-- Session and Cookie Information -->
+        {% if user.is_authenticated %}
+
+            <p>{{ welcome_message }}, {{ username }}!</p>
+
+            <p>Last visited: {{ last_visited }}</p>
+
+        {% endif %}
+
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'cars' %}">Available Cars</a>
+
+        <a href="{% url 'booking' %}">Book a Car</a>
+
+        {% if is_admin %}
+            <a href="{% url 'admin_dashboard' %}">← Back to Admin Dashboard</a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+
+            <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}">Login</a>
+
+            <a href="{% url 'signup' %}">Signup</a>
+
+        {% endif %}
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+
+        {% block content %}
+
+        <!-- About Section -->
+        <section id="about" class="content-box">
+
+            <h2>Welcome to Rentora</h2>
+
+            <p>
+                Rentora helps customers find suitable cars
+                and make rental bookings easily.
+            </p>
+
+            <p>
+                Customers can view available cars, check rental
+                prices and choose a car according to their needs.
+            </p>
+
+            <figure>
+                <img src="{% static 'car1.jpg' %}" alt="Car available for rental">
+
+                <figcaption>
+                    Comfortable and reliable cars for your journey.
+                </figcaption>
+            </figure>
+
+        </section>
+
+        <!-- Services -->
+        <section class="content-box">
+
+            <h2>Our Services</h2>
+
+            <article>
+                <h3>Car Rental</h3>
+                <p>Choose a car according to your travel needs.</p>
+            </article>
+
+            <article>
+                <h3>Easy Booking</h3>
+                <p>Book a car by entering your rental details.</p>
+            </article>
+
+            <article>
+                <h3>Flexible Rental</h3>
+                <p>Cars are available for different rental periods.</p>
+            </article>
+
+        </section>
+
+        <!-- Why Choose Us -->
+        <section class="content-box">
+
+            <h2>Why Choose Rentora?</h2>
+
+            <ul>
+                <li>Wide range of cars</li>
+                <li>Affordable rental prices</li>
+                <li>Easy booking process</li>
+                <li>Well-maintained vehicles</li>
+                <li>Convenient pickup locations</li>
+            </ul>
+
+        </section>
+
+        <!-- Aside -->
+        <aside>
+
+            <h3>Ready to Rent a Car?</h3>
+
+            <p>Login or signup to view available cars and make your booking.</p>
+
+            <a href="{% url 'cars' %}">View Available Cars</a>
+
+        </aside>
+
+        {% endblock %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Rentora. All rights reserved.</p>
+    </footer>
+
+    <script src="{% static 'script.js' %}"></script>
+
+</body>
+</html>

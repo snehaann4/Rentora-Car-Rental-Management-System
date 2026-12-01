@@ -1,0 +1,47 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="denied-container">
+
+    <div class="denied-icon">🔒</div>
+
+    <h2>Access Denied!</h2>
+
+    <p class="denied-message">
+        Sorry, you do not have permission to access this page.
+    </p>
+
+    <p>
+        Only authorised administrators can access this section.
+        Please contact the administrator if you believe this is a mistake.
+    </p>
+
+    <div class="contact-section">
+
+        <h3>Need Help?</h3>
+
+        <p>
+            For any queries or assistance, please contact our administrator.
+        </p>
+
+        <p class="contact-email">
+            admin@carrental.com
+        </p>
+
+        <a class="contact-button"
+           href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@carrental.com&su=Access%20Denied%20-%20Car%20Rental%20System"
+           target="_blank">
+            Contact Us
+        </a>
+
+    </div>
+
+    <a href="{% url 'home' %}" class="home-button">
+        ← Return to Home
+    </a>
+
+</div>
+
+{% endblock %}
