@@ -180,27 +180,27 @@ ON b.id = p.booking_id;
 
 -- ==========================================
 -- INSERT, UPDATE AND DELETE
--- SAFE DEMONSTRATION
--- Changes are rolled back at the end.
+-- SAFE DEMONSTRATION USING TEMPORARY TABLE
 -- ==========================================
 
-BEGIN TRANSACTION;
+-- 28. Create temporary table
+CREATE TEMP TABLE sql_demo (
+    id INTEGER PRIMARY KEY,
+    name TEXT
+);
 
--- 28. INSERT a demonstration customer
-INSERT INTO djangoapp_customer
-(customer_id, customer_name, email, phone)
-VALUES
-('SQL_DEMO_20261201', 'SQL Demo Customer',
- 'sqldemo@example.com', '9999999999');
+-- 29. INSERT and UPDATE
+INSERT INTO sql_demo (id, name)
+VALUES (1, 'Demo Customer');
 
--- 29. UPDATE the demonstration customer
-UPDATE djangoapp_customer
-SET customer_name = 'Updated SQL Demo Customer'
-WHERE customer_id = 'SQL_DEMO_20261201';
+UPDATE sql_demo
+SET name = 'Updated Demo Customer'
+WHERE id = 1;
 
--- 30. DELETE the demonstration customer
-DELETE FROM djangoapp_customer
-WHERE customer_id = 'SQL_DEMO_20261201';
+-- 30. DELETE
+DELETE FROM sql_demo
+WHERE id = 1;
 
--- Undo the demonstration changes
-ROLLBACK;
+SELECT * FROM sql_demo;
+
+DROP TABLE sql_demo;
