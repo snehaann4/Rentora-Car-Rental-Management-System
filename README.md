@@ -41,7 +41,18 @@ Rentora is a Django-based Car Rental Management System developed using Python, D
 7. Open `http://127.0.0.1:8000/` in your browser.
 
 ## Database
-The project uses SQLite and includes application tables for cars, bookings, customers, branches, payments and extra services.
+
+The project uses SQLite and includes seven application tables:
+
+- Branch
+- Car
+- Customer
+- Booking
+- Payment
+- ExtraService
+- BookingService
+
+The database uses primary keys, foreign keys, unique constraints and check constraints to maintain data integrity.
 
 ## Version Control
 Git and GitHub are used for version control.
