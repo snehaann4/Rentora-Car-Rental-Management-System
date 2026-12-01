@@ -63,6 +63,22 @@
             background: #fff1f0;
             border: 1px solid #f3b4b4;
         }
+
+        #carAvailabilityWarning {
+            display: none;
+            color: #b42318;
+            background: #fff1f0;
+            border: 1px solid #f3b4b4;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        #carSelectionSection {
+            scroll-margin-top: 25px;
+        }
     </style>
 </head>
 
@@ -105,20 +121,6 @@
         {% endif %}
     </nav>
 
-    <!-- Top Messages -->
-    {% if messages %}
-        {% for message in messages %}
-            <div class="booking-alert
-                {% if 'warning' in message.tags %}warning
-                {% elif 'success' in message.tags %}success
-                {% elif 'error' in message.tags %}error
-                {% else %}warning{% endif %}"
-                role="alert">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
     <!-- Main Content -->
     <main class="booking-layout">
 
@@ -160,28 +162,57 @@
                 {{ form.phone }}
                 {{ form.phone.errors }}
 
-                <h3>Car Selection</h3>
+                <!-- Car Selection -->
+                <div id="carSelectionSection">
 
-                <label for="id_car_id">Select Car:</label>
+                    <h3>Car Selection</h3>
 
-                <select name="car_id" id="id_car_id" required>
-                    <option value="" data-rate="0">Select a Car</option>
+                    <!-- Django Backend Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="booking-alert
+                                {% if 'warning' in message.tags %}warning
+                                {% elif 'success' in message.tags %}success
+                                {% elif 'error' in message.tags %}error
+                                {% else %}warning{% endif %}"
+                                role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
 
-                    {% for car in cars %}
-                        <option
-                            value="{{ car.car_id }}"
-                            data-rate="{{ car.rent_per_day }}"
-                            {% if form.car_id.value|stringformat:"s" == car.car_id|stringformat:"s" %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ car.car_id }} - {{ car.brand }} {{ car.model }}
-                            (₹{{ car.rent_per_day }}/day - {{ car.status }})
+                    <!-- JavaScript Car Warning -->
+                    <div id="carAvailabilityWarning"
+                         role="alert"
+                         aria-live="assertive">
+                    </div>
+
+                    <label for="id_car_id">Select Car:</label>
+
+                    <select name="car_id" id="id_car_id" required>
+                        <option value="" data-rate="0" data-status="">
+                            Select a Car
                         </option>
-                    {% endfor %}
-                </select>
 
-                {{ form.car_id.errors }}
+                        {% for car in cars %}
+                            <option
+                                value="{{ car.car_id }}"
+                                data-rate="{{ car.rent_per_day }}"
+                                data-status="{{ car.status|lower }}"
+                                data-current-booking-car="{% if booking and booking.rented_car_id == car.id %}true{% else %}false{% endif %}"
+                                {% if form.car_id.value|stringformat:"s" == car.car_id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ car.car_id }} - {{ car.brand }} {{ car.model }}
+                                (₹{{ car.rent_per_day }}/day - {{ car.status }})
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    {{ form.car_id.errors }}
+
+                </div>
 
                 <h3>Available Extra Services</h3>
 
@@ -416,15 +447,86 @@
             const extraCostDisplay = document.getElementById("extraCost");
             const totalDisplay = document.getElementById("estimatedTotal");
 
-            // Driving licence file validation
             const bookingForm = document.getElementById("bookingForm");
+
             const licenceInput = document.getElementById("id_driving_licence");
             const licenceWarning = document.getElementById("licenceWarning");
 
+            const carSelectionSection = document.getElementById(
+                "carSelectionSection"
+            );
+
+            const carAvailabilityWarning = document.getElementById(
+                "carAvailabilityWarning"
+            );
+
+            // Display warning and scroll to car selection
+            function showCarWarning(message) {
+
+                carAvailabilityWarning.textContent = message;
+                carAvailabilityWarning.style.display = "block";
+
+                carSelectionSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+                carSelect.focus({ preventScroll: true });
+            }
+
+            // Check whether Django has returned a booked-car warning
+            const backendWarning = document.querySelector(
+                "#carSelectionSection .booking-alert.warning"
+            );
+
+            if (backendWarning) {
+                carSelectionSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+
+            // Clear warning when a different car is selected
+            carSelect.addEventListener("change", function () {
+                carAvailabilityWarning.style.display = "none";
+                carAvailabilityWarning.textContent = "";
+                calculateEstimate();
+            });
+
+            // Booking validation
             bookingForm.addEventListener("submit", function (event) {
 
-                licenceWarning.style.display = "none";
-                licenceWarning.textContent = "";
+                const selectedOption =
+                    carSelect.options[carSelect.selectedIndex];
+
+                const selectedStatus = (
+                    selectedOption.dataset.status || ""
+                ).toLowerCase();
+
+                const isCurrentBookingCar =
+                    selectedOption.dataset.currentBookingCar === "true";
+
+                // Prevent booking an unavailable car.
+                // During editing, the existing car for that booking is allowed.
+                if (
+                    selectedStatus !== "available" &&
+                    selectedStatus !== "" &&
+                    !isCurrentBookingCar
+                ) {
+                    event.preventDefault();
+
+                    showCarWarning(
+                        "This car is already booked or unavailable. Please select another car."
+                    );
+
+                    return;
+                }
+
+                // Driving licence file validation
+                if (licenceWarning) {
+                    licenceWarning.style.display = "none";
+                    licenceWarning.textContent = "";
+                }
 
                 if (!licenceInput || licenceInput.files.length === 0) {
                     return;
@@ -563,7 +665,6 @@
                 totalDisplay.textContent = formatRupees(total);
             }
 
-            carSelect.addEventListener("change", calculateEstimate);
             pickupDate.addEventListener("change", calculateEstimate);
             returnDate.addEventListener("change", calculateEstimate);
 
