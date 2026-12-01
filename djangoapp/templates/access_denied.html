@@ -3,44 +3,163 @@
 
 {% block content %}
 
-<div class="denied-container">
+<div class="denied-page">
 
-    <div class="denied-icon">🔒</div>
+    <style>
+        .denied-page {
+            min-height: 75vh;
+            background: #111111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 65px 20px;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
 
-    <h2>Access Denied!</h2>
+        .denied-container {
+            width: 100%;
+            max-width: 570px;
+            background: #f5f0e8;
+            padding: 45px 40px;
+            border-radius: 18px;
+            text-align: center;
+            border-top: 6px solid #f47721;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
 
-    <p class="denied-message">
-        Sorry, you do not have permission to access this page.
-    </p>
+        .denied-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
 
-    <p>
-        Only authorised administrators can access this section.
-        Please contact the administrator if you believe this is a mistake.
-    </p>
+        .denied-container h2 {
+            color: #171717;
+            font-size: 32px;
+            font-weight: 800;
+            margin: 10px 0 18px;
+        }
 
-    <div class="contact-section">
+        .denied-message {
+            color: #e66a16;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
 
-        <h3>Need Help?</h3>
+        .denied-container p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .contact-section {
+            background: #ffffff;
+            border: 1px solid #e5ddd2;
+            border-radius: 12px;
+            padding: 22px 18px;
+            margin: 28px 0;
+        }
+
+        .contact-section h3 {
+            color: #171717;
+            font-size: 20px;
+            margin: 0 0 10px;
+            font-weight: 700;
+        }
+
+        .contact-email {
+            color: #e66a16 !important;
+            font-weight: 700;
+            font-size: 15px !important;
+        }
+
+        .contact-button,
+        .home-button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.3s ease;
+        }
+
+        .contact-button {
+            background: #f47721;
+            color: #ffffff;
+            margin-top: 8px;
+        }
+
+        .contact-button:hover {
+            background: #d95d0c;
+            transform: translateY(-2px);
+        }
+
+        .home-button {
+            background: #171717;
+            color: #ffffff;
+            border: 1px solid #171717;
+        }
+
+        .home-button:hover {
+            background: #f47721;
+            border-color: #f47721;
+            color: #ffffff;
+        }
+
+        @media (max-width: 600px) {
+            .denied-container {
+                padding: 35px 22px;
+            }
+
+            .denied-container h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+
+    <div class="denied-container">
+
+        <div class="denied-icon">🔒</div>
+
+        <h2>Access Denied!</h2>
+
+        <p class="denied-message">
+            Sorry, you do not have permission to access this page.
+        </p>
 
         <p>
-            For any queries or assistance, please contact our administrator.
+            Only authorised administrators can access this section.
+            Please contact the administrator if you believe this is a mistake.
         </p>
 
-        <p class="contact-email">
-            admin@carrental.com
-        </p>
+        <div class="contact-section">
 
-        <a class="contact-button"
-           href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@carrental.com&su=Access%20Denied%20-%20Car%20Rental%20System"
-           target="_blank">
-            Contact Us
+            <h3>Need Help?</h3>
+
+            <p>
+                For any queries or assistance, please contact our administrator.
+            </p>
+
+            <p class="contact-email">
+                admin@carrental.com
+            </p>
+
+            <a class="contact-button"
+               href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@carrental.com&su=Access%20Denied%20-%20Car%20Rental%20System"
+               target="_blank">
+                Contact Us
+            </a>
+
+        </div>
+
+        <a href="{% url 'home' %}" class="home-button">
+            ← Return to Home
         </a>
 
     </div>
-
-    <a href="{% url 'home' %}" class="home-button">
-        ← Return to Home
-    </a>
 
 </div>
 

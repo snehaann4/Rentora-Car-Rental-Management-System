@@ -3,41 +3,152 @@
 
 {% block content %}
 
-<div class="dashboard-container">
+<div class="user-dashboard-page">
 
-    <h2>Welcome to User Dashboard</h2>
+    <style>
+        .user-dashboard-page {
+            min-height: 75vh;
+            background: #111111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 65px 20px;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
 
-    <p>
-        Welcome, <strong>{{ request.user.username }}</strong>!
-    </p>
+        .user-dashboard-page .dashboard-container {
+            width: 100%;
+            max-width: 650px;
+            background: #f5f0e8;
+            padding: 45px 40px;
+            border-radius: 18px;
+            border-top: 6px solid #f47721;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
 
-    <p>
-        You are successfully logged in as a User.
-    </p>
+        .user-dashboard-page h2 {
+            color: #171717;
+            font-size: 30px;
+            font-weight: 800;
+            margin: 5px 0 25px;
+        }
 
-    <div class="dashboard-options">
+        .user-dashboard-page p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 12px 0;
+        }
 
-        <h3>What would you like to do?</h3>
+        .user-dashboard-page strong {
+            color: #e66a16;
+        }
 
-        <a href="{% url 'cars' %}">
-            View Available Cars
-        </a>
+        .user-dashboard-page .dashboard-options {
+            background: #ffffff;
+            border: 1px solid #e5ddd2;
+            border-radius: 12px;
+            padding: 25px 20px;
+            margin: 30px 0;
+        }
 
-        <a href="{% url 'booking' %}">
-            Book a Car
-        </a>
+        .user-dashboard-page h3 {
+            color: #171717;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 20px;
+        }
+
+        .user-dashboard-page .dashboard-options a {
+            display: block;
+            max-width: 280px;
+            margin: 12px auto;
+            padding: 14px 20px;
+            background: #f47721;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.3s ease;
+        }
+
+        .user-dashboard-page .dashboard-options a:hover {
+            background: #d95d0c;
+            transform: translateY(-2px);
+        }
+
+        .user-dashboard-page form {
+            margin-top: 25px;
+        }
+
+        .user-dashboard-page form button {
+            background: #171717;
+            color: #ffffff;
+            border: 1px solid #171717;
+            padding: 12px 35px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .user-dashboard-page form button:hover {
+            background: #f47721;
+            border-color: #f47721;
+        }
+
+        @media (max-width: 600px) {
+            .user-dashboard-page .dashboard-container {
+                padding: 35px 22px;
+            }
+
+            .user-dashboard-page h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+    <div class="dashboard-container">
+
+        <h2>Welcome to User Dashboard</h2>
+
+        <p>
+            Welcome, <strong>{{ request.user.username }}</strong>!
+        </p>
+
+        <p>
+            You are successfully logged in as a User.
+        </p>
+
+        <div class="dashboard-options">
+
+            <h3>What would you like to do?</h3>
+
+            <a href="{% url 'cars' %}">
+                View Available Cars
+            </a>
+
+            <a href="{% url 'booking' %}">
+                Book a Car
+            </a>
+
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+
+            <button type="submit">
+                Logout
+            </button>
+        </form>
 
     </div>
-
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-
-        <button type="submit">
-            Logout
-        </button>
-    </form>
 
 </div>
 
 {% endblock %}
-

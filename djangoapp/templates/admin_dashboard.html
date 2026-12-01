@@ -2,78 +2,295 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Rentora - Admin Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rentora | Admin Dashboard</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=20">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=21">
 
     <style>
-        header h1 {
+        :root {
+            --orange: #ff7900;
+            --orange-dark: #e66d00;
+            --black: #111111;
+            --dark: #1b1b1b;
+            --cream: #f7f4ef;
+            --white: #ffffff;
+            --grey: #777777;
+        }
+
+        body.admin-dashboard-page {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--black);
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER */
+
+        .admin-dashboard-page header {
+            background: var(--black) !important;
+            color: white !important;
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 4px solid var(--orange);
+        }
+
+        .admin-dashboard-page header h1 {
             font-family: 'Kaushan Script', cursive;
             font-size: 42px;
             font-weight: normal;
             letter-spacing: 2px;
+            color: var(--orange) !important;
+            margin: 0 0 8px;
+        }
+
+        .admin-dashboard-page header p {
+            color: #dddddd;
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* MAIN DASHBOARD */
+
+        .admin-dashboard-page .admin-dashboard {
+            max-width: 1100px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        /* WELCOME SECTION */
+
+        .admin-dashboard-page .admin-welcome {
+            background: var(--black);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 10px;
+            border-left: 5px solid var(--orange);
+            margin-bottom: 40px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .admin-dashboard-page .admin-welcome h2 {
+            color: var(--orange);
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
+
+        .admin-dashboard-page .admin-welcome p {
+            color: #dddddd;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* DASHBOARD HEADING */
+
+        .admin-dashboard-page .admin-dashboard-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .admin-dashboard-page .admin-dashboard-heading h2 {
+            font-size: 29px;
+            color: var(--black);
+            margin: 0 0 12px;
+        }
+
+        .admin-dashboard-page .admin-dashboard-heading h2::after {
+            content: "";
+            display: block;
+            width: 55px;
+            height: 4px;
+            background: var(--orange);
+            margin: 13px auto 0;
+            border-radius: 5px;
+        }
+
+        .admin-dashboard-page .admin-dashboard-heading p {
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .admin-dashboard-page .dashboard-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .admin-dashboard-page .admin-card {
+            background: var(--white);
+            color: var(--black) !important;
+            text-decoration: none !important;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #e5ded4;
+            border-top: 4px solid var(--orange);
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+            transition: 0.25s ease;
+            display: block;
+        }
+
+        .admin-dashboard-page .admin-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--orange);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .admin-dashboard-page .admin-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            background: #fff0e2;
+            border-radius: 10px;
+            font-size: 27px;
+            margin-bottom: 17px;
+        }
+
+        .admin-dashboard-page .admin-card h3 {
+            color: var(--black);
+            font-size: 20px;
+            margin: 0 0 10px;
+        }
+
+        .admin-dashboard-page .admin-card p {
+            color: var(--grey);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* LOGOUT */
+
+        .admin-dashboard-page .admin-logout {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .admin-dashboard-page .admin-logout form {
+            margin: 0;
+        }
+
+        .admin-dashboard-page .admin-logout button {
+            background: var(--orange) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 6px;
+            padding: 13px 38px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .admin-dashboard-page .admin-logout button:hover {
+            background: var(--orange-dark) !important;
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .admin-dashboard-page header h1 {
+                font-size: 35px;
+            }
+
+            .admin-dashboard-page .admin-dashboard {
+                width: 92%;
+                margin: 28px auto;
+            }
+
+            .admin-dashboard-page .dashboard-buttons {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .admin-dashboard-page .admin-welcome {
+                padding: 23px;
+            }
+
+            .admin-dashboard-page .admin-dashboard-heading h2 {
+                font-size: 24px;
+            }
+
+            .admin-dashboard-page .admin-card {
+                padding: 24px;
+            }
         }
     </style>
 </head>
 
 <body class="admin-dashboard-page">
 
-<header>
-    <h1>RENTORA</h1>
-    <p>Administrator Dashboard</p>
-</header>
+    <!-- Header -->
+    <header>
+        <h1>RENTORA</h1>
+        <p>Administrator Dashboard</p>
+    </header>
 
-<main class="admin-dashboard">
+    <!-- Main Dashboard -->
+    <main class="admin-dashboard">
 
-    <div class="admin-welcome">
-        <h2>Welcome, {{ request.user.username }}!</h2>
-        <p>You are successfully logged in as an Administrator.</p>
-    </div>
+        <!-- Welcome Section -->
+        <div class="admin-welcome">
+            <h2>Welcome, {{ request.user.username }}!</h2>
+            <p>You are successfully logged in as an Administrator.</p>
+        </div>
 
-    <div class="admin-dashboard-heading">
-        <h2>Dashboard Overview</h2>
-        <p>Choose an option below to manage your car rental system.</p>
-    </div>
+        <!-- Dashboard Heading -->
+        <div class="admin-dashboard-heading">
+            <h2>Dashboard Overview</h2>
+            <p>Choose an option below to manage your car rental system.</p>
+        </div>
 
-    <div class="dashboard-buttons">
+        <!-- Dashboard Options -->
+        <div class="dashboard-buttons">
 
-        <a href="{% url 'manage_users' %}" class="admin-card">
-            <span class="admin-icon">👥</span>
-            <h3>Manage Users</h3>
-            <p>View and manage registered users and their roles.</p>
-        </a>
+            <a href="{% url 'manage_users' %}" class="admin-card">
+                <span class="admin-icon">👥</span>
+                <h3>Manage Users</h3>
+                <p>View and manage registered users and their roles.</p>
+            </a>
 
-        <a href="{% url 'cars' %}" class="admin-card">
-            <span class="admin-icon">🚗</span>
-            <h3>View Bookings</h3>
-            <p>Access the car rental booking section.</p>
-        </a>
+            <a href="{% url 'cars' %}" class="admin-card">
+                <span class="admin-icon">🚗</span>
+                <h3>View Bookings</h3>
+                <p>Access the car rental booking section.</p>
+            </a>
 
-        <a href="{% url 'manage_database' %}" class="admin-card">
-            <span class="admin-icon">🗄️</span>
-            <h3>Manage Database</h3>
-            <p>View and manage database tables.</p>
-        </a>
+            <a href="{% url 'manage_database' %}" class="admin-card">
+                <span class="admin-icon">🗄️</span>
+                <h3>Manage Database</h3>
+                <p>View and manage database tables.</p>
+            </a>
 
-        <a href="{% url 'home' %}" class="admin-card">
-            <span class="admin-icon">🏠</span>
-            <h3>Home</h3>
-            <p>Return to the main website.</p>
-        </a>
+            <a href="{% url 'home' %}" class="admin-card">
+                <span class="admin-icon">🏠</span>
+                <h3>Home</h3>
+                <p>Return to the main website.</p>
+            </a>
 
-    </div>
+        </div>
 
-    <div class="admin-logout">
-        <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    </div>
+        <!-- Logout -->
+        <div class="admin-logout">
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        </div>
 
-</main>
+    </main>
 
 </body>
 </html>

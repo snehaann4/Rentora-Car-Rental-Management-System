@@ -3,28 +3,239 @@
 
 {% block content %}
 
-<div class="login-container">
+<style>
 
-    <div class="login-heading">
-        <h2>Welcome Back!</h2>
-        <p>Login to access your car rental account.</p>
-    </div>
+/* LOGIN PAGE */
 
-    <form method="POST">
-        {% csrf_token %}
+.login-page {
+    min-height: 570px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 55px 20px;
+    position: relative;
+    overflow: hidden;
+}
 
-        {{ form.as_p }}
+/* Decorative circles */
 
-        <button type="submit" class="login-button">
-            Login
-        </button>
-    </form>
+.login-page::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 45px solid rgba(242, 140, 40, 0.12);
+    border-radius: 50%;
+    left: -150px;
+    top: 20px;
+}
 
-    <div class="login-footer">
-        <p>
-            Don't have an account?
-            <a href="{% url 'signup' %}">Create an Account</a>
-        </p>
+.login-page::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border: 35px solid rgba(242, 140, 40, 0.12);
+    border-radius: 50%;
+    right: -100px;
+    bottom: -100px;
+}
+
+/* LOGIN CARD */
+
+.login-container {
+    width: 100%;
+    max-width: 460px;
+    background: #FFFFFF;
+    padding: 45px 40px;
+    border-radius: 18px;
+    border: 1px solid #E8DED2;
+    border-top: 6px solid #F28C28;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+    position: relative;
+    z-index: 2;
+}
+
+/* HEADING */
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: #171717;
+    margin-bottom: 10px;
+}
+
+.login-heading h2 span {
+    color: #F28C28;
+}
+
+.login-heading p {
+    font-family: 'DM Sans', sans-serif;
+    color: #777777;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* FORM */
+
+.login-container form {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0;
+}
+
+.login-container form p {
+    margin-bottom: 20px;
+    font-family: 'DM Sans', sans-serif;
+    color: #292929;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.login-container form label {
+    display: block;
+    margin-bottom: 9px;
+    color: #292929;
+}
+
+.login-container form input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #D8D2CA;
+    border-radius: 8px;
+    background: #FAF9F6;
+    color: #292929;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.login-container form input:focus {
+    border-color: #F28C28;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(242, 140, 40, 0.13);
+}
+
+.login-container form ul {
+    color: #B42318;
+    font-size: 12px;
+    margin: 7px 0;
+    padding-left: 20px;
+}
+
+/* LOGIN BUTTON */
+
+.login-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 30px;
+    background: #F28C28;
+    color: #171717;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-button:hover {
+    background: #171717;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* SIGNUP FOOTER */
+
+.login-footer {
+    text-align: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #E8DED2;
+}
+
+.login-footer p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: #666666;
+}
+
+.login-footer a {
+    color: #C96B18 !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-footer a:hover {
+    color: #171717 !important;
+    text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 500px) {
+
+    .login-page {
+        padding: 35px 15px;
+    }
+
+    .login-container {
+        padding: 35px 24px;
+    }
+
+    .login-heading h2 {
+        font-size: 30px;
+    }
+
+}
+
+</style>
+
+<div class="login-page">
+
+    <div class="login-container">
+
+        <div class="login-heading">
+
+            <h2>Welcome Back!</h2>
+
+            <p>
+                Login to access your car rental account.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="login-button">
+                Login →
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+
+            <p>
+                Don't have an account?
+                <a href="{% url 'signup' %}">Create an Account</a>
+            </p>
+
+        </div>
+
     </div>
 
 </div>

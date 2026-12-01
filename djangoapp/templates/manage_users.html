@@ -2,122 +2,441 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Manage Users</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=21">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rentora | User Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=22">
+
+    <style>
+        :root {
+            --orange: #ff7900;
+            --orange-dark: #e66d00;
+            --black: #111111;
+            --dark: #1b1b1b;
+            --cream: #f7f4ef;
+            --white: #ffffff;
+            --grey: #777777;
+            --border: #e5ded4;
+        }
+
+        body.manage-users-page {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--black);
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER */
+
+        .manage-users-page header {
+            background: var(--black) !important;
+            color: white !important;
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 4px solid var(--orange);
+        }
+
+        .manage-users-page header h1 {
+            font-family: 'Kaushan Script', cursive;
+            font-size: 40px;
+            font-weight: normal;
+            letter-spacing: 1px;
+            color: var(--orange) !important;
+            margin: 0 0 10px;
+        }
+
+        .manage-users-page header p {
+            color: #dddddd;
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
+
+        .manage-users-page .back-dashboard {
+            display: inline-block;
+            background: var(--orange);
+            color: white !important;
+            text-decoration: none !important;
+            padding: 10px 19px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .manage-users-page .back-dashboard:hover {
+            background: var(--orange-dark);
+            transform: translateY(-2px);
+        }
+
+        /* MAIN CONTAINER */
+
+        .manage-users-page .manage-users-container {
+            max-width: 1250px;
+            width: 92%;
+            margin: 40px auto;
+        }
+
+        /* HEADING */
+
+        .manage-users-page .manage-users-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .manage-users-page .manage-users-heading h2 {
+            font-size: 29px;
+            color: var(--black);
+            margin: 0 0 12px;
+        }
+
+        .manage-users-page .manage-users-heading h2::after {
+            content: "";
+            display: block;
+            width: 55px;
+            height: 4px;
+            background: var(--orange);
+            margin: 13px auto 0;
+            border-radius: 5px;
+        }
+
+        .manage-users-page .manage-users-heading p {
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        /* MESSAGES */
+
+        .manage-users-page .user-messages {
+            background: #fff4db;
+            border: 1px solid #f0c36d;
+            border-left: 5px solid var(--orange);
+            border-radius: 6px;
+            padding: 12px 18px;
+            margin-bottom: 25px;
+        }
+
+        .manage-users-page .user-messages p {
+            color: #80500c;
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        /* TABLE CONTAINER */
+
+        .manage-users-page .users-table-wrapper {
+            background: var(--white);
+            border-radius: 10px;
+            border-top: 5px solid var(--orange);
+            padding: 15px;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.07);
+            overflow-x: auto;
+        }
+
+        .manage-users-page .users-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .manage-users-page .users-table thead {
+            background: var(--black);
+            color: white;
+        }
+
+        .manage-users-page .users-table th {
+            padding: 17px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .manage-users-page .users-table td {
+            padding: 16px 15px;
+            font-size: 13px;
+            color: #444444;
+            border-bottom: 1px solid #eee9e2;
+            vertical-align: middle;
+        }
+
+        .manage-users-page .users-table tbody tr:hover {
+            background: #fff8f0;
+        }
+
+        .manage-users-page .users-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .manage-users-page .username-cell {
+            color: var(--black) !important;
+            font-weight: 700;
+        }
+
+        /* ROLE LABELS */
+
+        .manage-users-page .role-label {
+            display: inline-block;
+            background: #fff0e2;
+            color: var(--orange-dark);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .manage-users-page .role-label.no-role {
+            background: #eeeeee;
+            color: #666666;
+        }
+
+        /* ROLE FORM */
+
+        .manage-users-page .role-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .manage-users-page .role-form select {
+            padding: 9px 10px;
+            border: 1px solid #d9d2c8;
+            border-radius: 5px;
+            background: #fafafa;
+            color: var(--black);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .manage-users-page .role-form select:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 2px rgba(255,121,0,0.12);
+        }
+
+        /* BUTTONS */
+
+        .manage-users-page .update-user-button,
+        .manage-users-page .delete-user-button {
+            border: none;
+            border-radius: 5px;
+            padding: 9px 14px;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .manage-users-page .update-user-button {
+            background: var(--orange);
+        }
+
+        .manage-users-page .update-user-button:hover {
+            background: var(--orange-dark);
+        }
+
+        .manage-users-page .delete-user-button {
+            background: #292929;
+        }
+
+        .manage-users-page .delete-user-button:hover {
+            background: #b42318;
+        }
+
+        .manage-users-page .protected-label {
+            display: inline-block;
+            color: #777777;
+            background: #eeeeee;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* EMPTY STATE */
+
+        .manage-users-page .empty-users {
+            text-align: center;
+            padding: 35px !important;
+            color: var(--grey) !important;
+            font-size: 14px !important;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .manage-users-page header h1 {
+                font-size: 34px;
+            }
+
+            .manage-users-page .manage-users-container {
+                width: 94%;
+                margin: 25px auto;
+            }
+
+            .manage-users-page .manage-users-heading h2 {
+                font-size: 24px;
+            }
+
+            .manage-users-page .users-table-wrapper {
+                padding: 8px;
+            }
+        }
+    </style>
 </head>
 
 <body class="manage-users-page">
 
-<header>
-    <h1>User Management</h1>
-    <p>Manage registered users and their access roles</p>
-    <a href="{% url 'admin_dashboard' %}" class="back-dashboard">
-        ← Back to Admin Dashboard
-    </a>
-</header>
+    <!-- Header -->
+    <header>
+        <h1>User Management</h1>
+        <p>Manage registered users and their access roles</p>
 
-<main class="manage-users-container">
+        <a href="{% url 'admin_dashboard' %}" class="back-dashboard">
+            ← Back to Admin Dashboard
+        </a>
+    </header>
 
-    <div class="manage-users-heading">
-        <h2>Registered Users</h2>
-        <p>View user details, update roles or remove accounts.</p>
-    </div>
+    <!-- Main Content -->
+    <main class="manage-users-container">
 
-    {% if messages %}
-        <div class="user-messages">
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
+        <div class="manage-users-heading">
+            <h2>Registered Users</h2>
+            <p>View user details, update roles or remove accounts.</p>
         </div>
-    {% endif %}
 
-    <div class="users-table-wrapper">
-        <table class="users-table">
-            <thead>
-                <tr>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Current Role</th>
-                    <th>Change Role</th>
-                    <th>Delete User</th>
-                </tr>
-            </thead>
+        <!-- Django Messages -->
+        {% if messages %}
+            <div class="user-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-            <tbody>
-                {% for user in users %}
-                <tr>
-                    <td class="username-cell">{{ user.username }}</td>
+        <!-- Users Table -->
+        <div class="users-table-wrapper">
 
-                    <td>{{ user.email }}</td>
+            <table class="users-table">
 
-                    <td>
-                        {% for group in user.groups.all %}
-                            <span class="role-label">{{ group.name }}</span>
-                        {% empty %}
-                            <span class="role-label no-role">No Role</span>
-                        {% endfor %}
-                    </td>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Current Role</th>
+                        <th>Change Role</th>
+                        <th>Delete User</th>
+                    </tr>
+                </thead>
 
-                    <td>
-                        <form method="POST" action="{% url 'manage_users' %}" class="role-form">
-                            {% csrf_token %}
+                <tbody>
 
-                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                    {% for user in users %}
 
-                            <select name="role">
-                                <option value="User"
-                                    {% if user.groups.all.0.name == "User" %}selected{% endif %}>
-                                    User
-                                </option>
+                    <tr>
 
-                                <option value="Admin"
-                                    {% if user.groups.all.0.name == "Admin" %}selected{% endif %}>
-                                    Admin
-                                </option>
-                            </select>
+                        <td class="username-cell">
+                            {{ user.username }}
+                        </td>
 
-                            <button type="submit" class="update-user-button">
-                                Update
-                            </button>
-                        </form>
-                    </td>
+                        <td>
+                            {{ user.email }}
+                        </td>
 
-                    <td>
-                        {% if not user.is_superuser and user.id != request.user.id %}
+                        <td>
+                            {% for group in user.groups.all %}
+                                <span class="role-label">{{ group.name }}</span>
+                            {% empty %}
+                                <span class="role-label no-role">No Role</span>
+                            {% endfor %}
+                        </td>
+
+                        <td>
 
                             <form method="POST"
-                                  action="{% url 'delete_user' user.id %}"
-                                  onsubmit="return confirm('Are you sure you want to delete {{ user.username }}?');">
+                                  action="{% url 'manage_users' %}"
+                                  class="role-form">
 
                                 {% csrf_token %}
 
-                                <button type="submit" class="delete-user-button">
-                                    Delete
+                                <input type="hidden"
+                                       name="user_id"
+                                       value="{{ user.id }}">
+
+                                <select name="role">
+
+                                    <option value="User"
+                                        {% if user.groups.all.0.name == "User" %}selected{% endif %}>
+                                        User
+                                    </option>
+
+                                    <option value="Admin"
+                                        {% if user.groups.all.0.name == "Admin" %}selected{% endif %}>
+                                        Admin
+                                    </option>
+
+                                </select>
+
+                                <button type="submit" class="update-user-button">
+                                    Update
                                 </button>
+
                             </form>
 
-                        {% else %}
+                        </td>
 
-                            <span class="protected-label">Protected</span>
+                        <td>
 
-                        {% endif %}
-                    </td>
-                </tr>
+                            {% if not user.is_superuser and user.id != request.user.id %}
 
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="empty-users">
-                        No users registered.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                                <form method="POST"
+                                      action="{% url 'delete_user' user.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete {{ user.username }}?');">
 
-</main>
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-user-button">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="protected-label">
+                                    Protected
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="empty-users">
+                            No users registered.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
 
 </body>
 </html>

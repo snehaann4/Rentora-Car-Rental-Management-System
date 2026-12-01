@@ -1596,3 +1596,525 @@ a {
     background: #173D32 !important;
     color: #FFFFFF !important;
 }
+
+
+/* ==========================================
+   RENTORA - FINAL BLACK, ORANGE & CREAM THEME
+   Overrides the old forest green theme
+========================================== */
+
+:root {
+    --primary: #171717;
+    --secondary: #f47721;
+    --green: #f47721;
+    --sage: #e66a16;
+    --accent: #f47721;
+
+    --background: #111111;
+    --white: #f5f0e8;
+    --light: #f0e5d8;
+    --text: #292522;
+    --muted: #77716b;
+    --border: #e1d7cc;
+
+    --shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* GENERAL ELEMENTS */
+
+body {
+    background: #111111;
+    color: #292522;
+}
+
+/* HEADER */
+
+header {
+    background: linear-gradient(120deg, #111111, #252525) !important;
+    color: #ffffff !important;
+    border-bottom: 4px solid #f47721 !important;
+}
+
+header h1 {
+    color: #f47721 !important;
+}
+
+header p {
+    color: #e8e0d8 !important;
+}
+
+/* NAVIGATION */
+
+nav {
+    background: #1b1b1b !important;
+    border-bottom: 1px solid #39332e !important;
+}
+
+nav a {
+    color: #f5f0e8 !important;
+}
+
+nav a:hover {
+    background: #f47721 !important;
+    color: #ffffff !important;
+}
+
+/* CONTENT */
+
+.content-box {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+}
+
+.content-box h2,
+article h3,
+aside h3 {
+    color: #171717;
+}
+
+.content-box h2 {
+    border-bottom-color: #f0e5d8;
+}
+
+article {
+    background: #ffffff;
+    border-color: #e1d7cc;
+    border-left-color: #f47721;
+}
+
+aside {
+    background: #f5f0e8;
+    border-left-color: #f47721;
+}
+
+aside a,
+.book-car-button {
+    background: #f47721 !important;
+    color: #ffffff !important;
+}
+
+aside a:hover,
+.book-car-button:hover {
+    background: #d95d0c !important;
+}
+
+/* TABLES */
+
+table th {
+    background: #202020 !important;
+    color: #ffffff !important;
+}
+
+table td {
+    color: #292522;
+}
+
+table tr:nth-child(even) {
+    background: #f5f0e8;
+}
+
+table tr:hover {
+    background: #fce8d8;
+}
+
+/* FORMS */
+
+form label {
+    color: #292522;
+}
+
+input,
+select,
+textarea {
+    border-color: #d8cec3;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #f47721 !important;
+    box-shadow: 0 0 0 3px rgba(244, 119, 33, 0.15) !important;
+}
+
+/* BUTTONS */
+
+button {
+    background: #f47721;
+    color: #ffffff;
+}
+
+button:hover {
+    background: #d95d0c;
+}
+
+/* GENERAL DASHBOARD */
+
+.dashboard-container {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+}
+
+.dashboard-container h2,
+.dashboard-container h3 {
+    color: #171717;
+}
+
+.dashboard-options a {
+    background: #f47721;
+    color: #ffffff;
+}
+
+.dashboard-options a:hover {
+    background: #d95d0c;
+}
+
+.dashboard-container button {
+    background: #171717;
+}
+
+.dashboard-container button:hover {
+    background: #f47721;
+}
+
+/* STATUS LABELS */
+
+.status {
+    background: #fce8d8;
+    color: #b84d0b;
+}
+
+/* CARS PAGE */
+
+.cars-page .car-gallery,
+.cars-page .form-section,
+.cars-page .table-section,
+.cars-page .book-car-section {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+}
+
+.cars-page .car-gallery h2,
+.cars-page .form-section h2,
+.cars-page .table-section h2,
+.cars-page .book-car-section h2 {
+    color: #171717;
+    border-bottom-color: #f0e5d8;
+}
+
+.cars-page .car-card {
+    background: #ffffff;
+    border-color: #e1d7cc;
+}
+
+.cars-page .car-card h3 {
+    color: #171717;
+}
+
+.cars-page .car-card a {
+    color: #e66a16;
+}
+
+.cars-page .car-card img,
+.cars-page .current-image {
+    background-color: #f5f0e8;
+}
+
+.cars-page .book-car-section {
+    background: #f5f0e8;
+}
+
+.cars-page .booking-edit-button,
+.cars-page .booking-actions a.booking-edit-button {
+    background: #f47721 !important;
+    background-color: #f47721 !important;
+    border-color: #f47721 !important;
+    color: #ffffff !important;
+}
+
+.cars-page .booking-edit-button:hover,
+.cars-page .booking-actions a.booking-edit-button:hover {
+    background: #d95d0c !important;
+}
+
+/* FOOTER */
+
+footer {
+    background: #171717 !important;
+    color: #ffffff !important;
+    border-top: 3px solid #f47721 !important;
+}
+
+footer p {
+    color: #e8e0d8 !important;
+}
+
+/* SIGNUP PAGE */
+
+.signup-container {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+}
+
+.signup-heading h2 {
+    color: #171717;
+}
+
+.signup-footer a {
+    color: #e66a16;
+}
+
+/* ADMIN DASHBOARD */
+
+.admin-dashboard-page {
+    background: #111111 !important;
+    color: #292522;
+}
+
+.admin-dashboard-page header {
+    background: #171717 !important;
+}
+
+.admin-welcome {
+    background: #f5f0e8;
+    border-left-color: #f47721;
+}
+
+.admin-welcome h2,
+.admin-dashboard-heading h2 {
+    color: #171717;
+}
+
+.admin-card {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+    color: #292522;
+}
+
+.admin-card h3 {
+    color: #e66a16;
+}
+
+.admin-card:hover {
+    background: #ffffff;
+}
+
+.admin-logout button {
+    background: #f47721;
+}
+
+.admin-logout button:hover {
+    background: #d95d0c;
+}
+
+/* MANAGE USERS PAGE */
+
+.manage-users-page {
+    background: #111111 !important;
+}
+
+.manage-users-page header {
+    background: #171717 !important;
+}
+
+.user-messages {
+    background: #fce8d8;
+    color: #71370e;
+    border-left-color: #f47721;
+}
+
+.users-table-wrapper {
+    background: #f5f0e8;
+}
+
+.users-table th {
+    background: #202020;
+}
+
+.users-table td {
+    border-bottom-color: #e1d7cc;
+}
+
+.users-table tbody tr:hover {
+    background: #fce8d8;
+}
+
+.username-cell {
+    color: #171717;
+}
+
+.role-label {
+    background: #fce8d8;
+    color: #b84d0b;
+}
+
+.update-user-button {
+    background: #f47721;
+}
+
+.update-user-button:hover {
+    background: #d95d0c;
+}
+
+.delete-user-button {
+    background: #292522;
+}
+
+.delete-user-button:hover {
+    background: #171717;
+}
+
+/* MANAGE DATABASE PAGE */
+
+.manage-database-page {
+    background: #111111 !important;
+}
+
+.manage-database-page header {
+    background: #171717 !important;
+}
+
+.database-back-link,
+.database-add-button,
+.manage-database-page .database-back-link,
+.manage-database-page .database-view-bookings {
+    background: #f47721 !important;
+    color: #ffffff !important;
+}
+
+.database-back-link:hover,
+.database-add-button:hover,
+.manage-database-page .database-back-link:hover,
+.manage-database-page .database-view-bookings:hover {
+    background: #d95d0c !important;
+}
+
+.database-messages {
+    background: #fce8d8;
+    color: #71370e;
+    border-left-color: #f47721;
+}
+
+.database-section,
+.database-form {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+}
+
+.database-section-heading h2,
+.database-form h2 {
+    color: #171717;
+}
+
+.database-table th {
+    background: #202020;
+}
+
+.database-table tbody tr:nth-child(even) {
+    background: #f0e5d8;
+}
+
+.database-table tbody tr:hover {
+    background: #fce8d8;
+}
+
+.database-table td {
+    color: #292522;
+    border-bottom-color: #e1d7cc;
+}
+
+.database-edit-button,
+.manage-database-page .database-edit-button {
+    background: #f47721 !important;
+    color: #ffffff !important;
+}
+
+.database-edit-button:hover,
+.manage-database-page .database-edit-button:hover {
+    background: #d95d0c !important;
+}
+
+.database-delete-button,
+.manage-database-page .database-delete-button {
+    background: #292522 !important;
+    color: #ffffff !important;
+}
+
+.database-delete-button:hover,
+.manage-database-page .database-delete-button:hover {
+    background: #171717 !important;
+}
+
+.database-form input:focus,
+.database-form select:focus,
+.database-form textarea:focus {
+    border-color: #f47721;
+}
+
+/* ACCESS DENIED PAGE */
+
+.denied-container {
+    background: #f5f0e8;
+    border-color: #e1d7cc;
+    border-top-color: #f47721;
+}
+
+.denied-container h2 {
+    color: #171717;
+}
+
+.denied-container .contact-section {
+    background: #ffffff;
+}
+
+.denied-container .contact-section h3 {
+    color: #171717;
+}
+
+.denied-container .contact-email {
+    color: #e66a16;
+}
+
+.denied-container .contact-button {
+    background: #f47721 !important;
+}
+
+.denied-container .contact-button:hover {
+    background: #d95d0c !important;
+}
+
+.denied-container .home-button {
+    background: #171717;
+}
+
+.denied-container .home-button:hover {
+    background: #f47721;
+}
+
+/* GENERAL LINKS */
+
+a {
+    transition: 0.3s ease;
+}
+
+/* RESPONSIVE SAFETY */
+
+@media (max-width: 768px) {
+    nav {
+        background: #171717 !important;
+    }
+
+    nav a {
+        color: #f5f0e8 !important;
+    }
+
+    nav a:hover {
+        background: #f47721 !important;
+    }
+}
+
+
