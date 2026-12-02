@@ -166,7 +166,6 @@ def delete_user(request, user_id):
         return redirect('manage_users')
 
     username = selected_user.username
-
     selected_user.delete()
 
     messages.success(
@@ -330,13 +329,46 @@ def get_cars_context(request, car=None, show_car_form=False, car_form=None):
     return context
 
 
-# Display Cars and Bookings
+# Display Cars
 @login_required(login_url='/login/')
 def cars(request):
     context = get_cars_context(request)
 
     response = render(request, 'cars.html', context)
     response.set_cookie('last_visited', 'Cars Page')
+
+    return response
+
+
+# My Bookings - Logged-in Users Only
+@role_required('User')
+def my_bookings(request):
+
+    bookings = Booking.objects.select_related(
+        'customer',
+        'rented_car',
+        'payment'
+    ).prefetch_related(
+        'booking_services__service'
+    ).filter(
+        user=request.user
+    ).order_by('-id')
+
+    context = {
+        'bookings': bookings,
+        'last_visited': request.COOKIES.get(
+            'last_visited', 'None'
+        ),
+        **session_context(request)
+    }
+
+    response = render(
+        request,
+        'my_bookings.html',
+        context
+    )
+
+    response.set_cookie('last_visited', 'My Bookings Page')
 
     return response
 
@@ -367,6 +399,47 @@ def search_cars(request):
         })
 
     return JsonResponse({'cars': results})
+
+
+# Check whether a car has a booking overlapping the selected dates
+def car_has_overlapping_booking(
+    car,
+    pickup_date,
+    return_date,
+    exclude_booking_id=None
+):
+    overlapping_bookings = Booking.objects.filter(
+        rented_car=car,
+        pickup_date__lt=return_date,
+        return_date__gt=pickup_date
+    )
+
+    if exclude_booking_id is not None:
+        overlapping_bookings = overlapping_bookings.exclude(
+            id=exclude_booking_id
+        )
+
+    return overlapping_bookings.exists()
+
+
+# Provide booking dates to the booking page JavaScript
+def get_car_availability_data(exclude_booking_id=None):
+
+    bookings = Booking.objects.select_related(
+        'rented_car'
+    ).all()
+
+    if exclude_booking_id is not None:
+        bookings = bookings.exclude(id=exclude_booking_id)
+
+    return [
+        {
+            'car_id': item.rented_car.car_id,
+            'pickup_date': item.pickup_date.isoformat(),
+            'return_date': item.return_date.isoformat(),
+        }
+        for item in bookings
+    ]
 
 
 # Calculate Booking Total
@@ -478,11 +551,15 @@ def booking(request):
                             'Please select a valid car.'
                         )
 
-                    elif (selected_car.status or '').strip().lower() != 'available':
-                        messages.warning(
-                             request,
-                             'The car you selected is already booked or unavailable. Please select another car.'
-                             )
+                    elif car_has_overlapping_booking(
+                        selected_car,
+                        form.cleaned_data['pickup_date'],
+                        form.cleaned_data['return_date']
+                    ):
+                        form.add_error(
+                            'car_id',
+                            'This car is already booked for the selected dates. Please choose another car or different dates.'
+                        )
 
                     else:
                         booking_record = form.save(commit=False)
@@ -526,8 +603,11 @@ def booking(request):
                             'Booking submitted successfully. Your payment is pending confirmation.'
                         )
 
-                        response = redirect('cars')
-                        response.set_cookie('last_visited', 'Booking Page')
+                        response = redirect('my_bookings')
+                        response.set_cookie(
+                            'last_visited',
+                            'My Bookings Page'
+                        )
 
                         return response
 
@@ -540,6 +620,7 @@ def booking(request):
         'services': ExtraService.objects.all(),
         'booking': None,
         'selected_services': [],
+        'availability_data': get_car_availability_data(),
         'last_visited': last_visited,
         **session_context(request)
     }
@@ -548,6 +629,7 @@ def booking(request):
     response.set_cookie('last_visited', 'Booking Page')
 
     return response
+
 
 
 # Update Booking - Admin Only
@@ -565,76 +647,78 @@ def update_booking(request, id):
 
         if form.is_valid():
 
-            selected_car = Car.objects.filter(
-                car_id=form.cleaned_data['car_id']
-            ).first()
+            selected_service_ids = request.POST.getlist('services')
+            selected_services = []
+            service_error = None
 
-            if selected_car is None:
-                form.add_error(
-                    'car_id',
-                    'Please select a valid car.'
-                )
+            for service_id in selected_service_ids:
+                try:
+                    service = ExtraService.objects.get(
+                        id=int(service_id)
+                    )
 
-            elif (
-                selected_car.status.strip().lower() != 'available'
-                and booking_record.rented_car_id != selected_car.id
-            ):
-                form.add_error(
-                    'car_id',
-                    'This car is already booked or unavailable. Please select another car.'
-                )
-
-            else:
-                selected_service_ids = request.POST.getlist('services')
-                selected_services = []
-                service_error = None
-
-                for service_id in selected_service_ids:
-                    try:
-                        service = ExtraService.objects.get(
-                            id=int(service_id)
+                    quantity = int(
+                        request.POST.get(
+                            f'quantity_{service.id}',
+                            1
                         )
+                    )
 
-                        quantity = int(
-                            request.POST.get(
-                                f'quantity_{service.id}',
-                                1
-                            )
-                        )
-
-                        if quantity <= 0:
-                            service_error = (
-                                'Service quantity must be greater than zero.'
-                            )
-                            break
-
-                        selected_services.append((service, quantity))
-
-                    except (ValueError, TypeError, ExtraService.DoesNotExist):
+                    if quantity <= 0:
                         service_error = (
-                            'One of the selected extra services is invalid.'
+                            'Service quantity must be greater than zero.'
                         )
                         break
 
-                if service_error:
-                    form.add_error(None, service_error)
+                    selected_services.append((service, quantity))
 
-                else:
-                    old_licence_name = (
-                        booking_record.driving_licence.name
-                        if booking_record.driving_licence
-                        else None
+                except (ValueError, TypeError, ExtraService.DoesNotExist):
+                    service_error = (
+                        'One of the selected extra services is invalid.'
                     )
+                    break
 
-                    old_licence_storage = (
-                        booking_record.driving_licence.storage
-                        if booking_record.driving_licence
-                        else None
-                    )
+            if service_error:
+                form.add_error(None, service_error)
 
-                    new_licence = request.FILES.get('driving_licence')
+            else:
+                with transaction.atomic():
 
-                    with transaction.atomic():
+                    selected_car = Car.objects.select_for_update().filter(
+                        car_id=form.cleaned_data['car_id']
+                    ).first()
+
+                    if selected_car is None:
+                        form.add_error(
+                            'car_id',
+                            'Please select a valid car.'
+                        )
+
+                    elif car_has_overlapping_booking(
+                        selected_car,
+                        form.cleaned_data['pickup_date'],
+                        form.cleaned_data['return_date'],
+                        exclude_booking_id=booking_record.id
+                    ):
+                        form.add_error(
+                            'car_id',
+                            'This car is already booked for the selected dates. Please choose another car or different dates.'
+                        )
+
+                    else:
+                        old_licence_name = (
+                            booking_record.driving_licence.name
+                            if booking_record.driving_licence
+                            else None
+                        )
+
+                        old_licence_storage = (
+                            booking_record.driving_licence.storage
+                            if booking_record.driving_licence
+                            else None
+                        )
+
+                        new_licence = request.FILES.get('driving_licence')
 
                         updated_booking = form.save(commit=False)
                         updated_booking.rented_car = selected_car
@@ -664,6 +748,7 @@ def update_booking(request, id):
 
                         update_booking_payment(updated_booking)
 
+                if not form.errors:
                     if new_licence and old_licence_name:
 
                         new_licence_name = updated_booking.driving_licence.name
@@ -673,10 +758,10 @@ def update_booking(request, id):
 
                     messages.success(
                         request,
-                        'Booking updated successfully.'
+                        'Booking updated successfully!'
                     )
 
-                    return redirect('cars')
+                    return redirect('manage_database')
 
     else:
         form = BookingForm(instance=booking_record)
@@ -694,6 +779,9 @@ def update_booking(request, id):
         'cars': Car.objects.all(),
         'services': ExtraService.objects.all(),
         'selected_services': selected_services,
+        'availability_data': get_car_availability_data(
+            exclude_booking_id=booking_record.id
+        ),
         'last_visited': request.COOKIES.get('last_visited', 'None'),
         **session_context(request)
     }
@@ -713,8 +801,12 @@ def delete_booking(request, id):
 
         booking_record.delete()
 
-    return redirect('cars')
+        messages.success(
+            request,
+            'Booking deleted successfully!'
+        )
 
+    return redirect('manage_database')
 
 # Add Car - Admin Only
 @role_required('Admin')
@@ -743,6 +835,7 @@ def add_car(request):
 
 
 # Edit Car - Admin Only
+@role_required('Admin')
 def edit_car(request, id):
     car = get_object_or_404(Car, id=id)
 
@@ -835,10 +928,19 @@ def get_database_context():
     return {
         'branches': Branch.objects.all(),
         'customers': Customer.objects.all(),
+        'bookings': Booking.objects.select_related(
+            'user',
+            'customer',
+            'rented_car',
+            'payment'
+        ).prefetch_related(
+            'booking_services__service'
+        ).order_by('-id'),
         'payments': Payment.objects.select_related('booking').all(),
         'services': ExtraService.objects.all(),
         'booking_services': BookingService.objects.select_related(
-            'booking', 'service'
+            'booking',
+            'service'
         ).all(),
     }
 

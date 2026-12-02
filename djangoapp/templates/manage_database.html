@@ -32,8 +32,6 @@
             font-family: Arial, sans-serif;
         }
 
-        /* HEADER */
-
         .manage-database-page header {
             background: var(--black) !important;
             color: white !important;
@@ -57,15 +55,11 @@
             font-size: 15px;
         }
 
-        /* MAIN CONTAINER */
-
         .manage-database-page .database-container {
             max-width: 1250px;
             width: 92%;
             margin: 40px auto;
         }
-
-        /* PAGE HEADING */
 
         .manage-database-page .database-heading {
             text-align: center;
@@ -93,8 +87,6 @@
             font-size: 14px;
             line-height: 1.6;
         }
-
-        /* NAVIGATION BUTTONS */
 
         .manage-database-page .database-navigation {
             display: flex;
@@ -130,8 +122,6 @@
             opacity: 0.9;
         }
 
-        /* MESSAGES */
-
         .manage-database-page .database-messages {
             background: #fff4db;
             border: 1px solid #f0c36d;
@@ -146,8 +136,6 @@
             font-size: 14px;
             margin: 6px 0;
         }
-
-        /* ADD / EDIT FORM */
 
         .manage-database-page .database-form {
             background: var(--white);
@@ -256,8 +244,6 @@
             background: #dddddd;
         }
 
-        /* DATABASE TABLE SECTIONS */
-
         .manage-database-page .database-section {
             background: var(--white);
             padding: 25px;
@@ -265,6 +251,7 @@
             border-radius: 10px;
             border-top: 5px solid var(--orange);
             box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            overflow-x: auto;
         }
 
         .manage-database-page .database-section-heading {
@@ -293,8 +280,6 @@
             border-radius: 3px;
         }
 
-        /* ADD BUTTON */
-
         .manage-database-page .database-add-button {
             display: inline-block;
             background: var(--orange);
@@ -312,21 +297,11 @@
             transform: translateY(-2px);
         }
 
-        /* TABLE */
-
-        .manage-database-page .database-section {
-            overflow: hidden;
-        }
-
         .manage-database-page .database-section table {
             width: 100%;
             min-width: 650px;
             border-collapse: collapse;
             text-align: left;
-        }
-
-        .manage-database-page .database-section {
-            overflow-x: auto;
         }
 
         .manage-database-page .database-table thead {
@@ -362,8 +337,6 @@
             padding: 25px !important;
             color: var(--grey) !important;
         }
-
-        /* ACTIONS */
 
         .manage-database-page .database-actions {
             white-space: nowrap;
@@ -405,7 +378,20 @@
             background: #b42318;
         }
 
-        /* RESPONSIVE */
+        .manage-database-page .booking-services-list {
+            min-width: 120px;
+            line-height: 1.7;
+        }
+
+        .manage-database-page .booking-licence-link {
+            color: var(--orange-dark);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .manage-database-page .booking-licence-link:hover {
+            text-decoration: underline;
+        }
 
         @media (max-width: 650px) {
             .manage-database-page header h1 {
@@ -438,7 +424,6 @@
 
 <body class="manage-database-page">
 
-    <!-- Header -->
     <header>
         <h1>RENTORA</h1>
         <p>Database Management</p>
@@ -446,7 +431,6 @@
 
     <main class="database-container">
 
-        <!-- Page Heading -->
         <div class="database-heading">
 
             <h2>Manage Database Tables</h2>
@@ -462,14 +446,13 @@
                 </a>
 
                 <a href="{% url 'cars' %}" class="database-view-bookings">
-                    View Bookings →
+                    View Available Cars →
                 </a>
 
             </div>
 
         </div>
 
-        <!-- Django Messages -->
         {% if messages %}
             <div class="database-messages">
                 {% for message in messages %}
@@ -478,7 +461,6 @@
             </div>
         {% endif %}
 
-        <!-- Add / Edit Form -->
         {% if show_form %}
 
             <div class="database-form">
@@ -550,56 +532,125 @@
 
         {% endif %}
 
-        <!-- Branch Table -->
+        <!-- ALL CUSTOMER BOOKINGS -->
         <div class="database-section">
 
             <div class="database-section-heading">
-                <h2>Branch Table</h2>
-
-                <a href="{% url 'database_add' 'branch' %}"
-                   class="database-add-button">
-                    + Add Branch
-                </a>
+                <h2>Bookings</h2>
             </div>
 
             <table class="database-table">
 
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Branch ID</th>
-                        <th>Branch Name</th>
-                        <th>Location</th>
+                        <th>Booking ID</th>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Car ID</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Pickup Location</th>
+                        <th>Rental Type</th>
+                        <th>Payment Method</th>
+                        <th>Extra Services</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Driving Licence</th>
+                        <th>Requirements</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    {% for branch in branches %}
+                    {% for booking in bookings %}
 
                     <tr>
-                        <td>{{ branch.id }}</td>
-                        <td>{{ branch.branch_id }}</td>
-                        <td>{{ branch.branch_name }}</td>
-                        <td>{{ branch.location }}</td>
+                        <td>{{ booking.id }}</td>
+
+                        <td>
+                            {{ booking.customer.customer_name|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ booking.customer.email|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ booking.customer.phone|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ booking.rented_car.car_id|default:"-" }}
+                        </td>
+
+                        <td>{{ booking.pickup_date|date:"d-m-Y" }}</td>
+
+                        <td>{{ booking.return_date|date:"d-m-Y" }}</td>
+
+                        <td>{{ booking.pickup_location|default:"-" }}</td>
+
+                        <td>{{ booking.rental_type|default:"-" }}</td>
+
+                        <td>{{ booking.payment_method|default:"-" }}</td>
+
+                        <td class="booking-services-list">
+                            {% for item in booking.booking_services.all %}
+                                {{ item.service.service_name }} ({{ item.quantity }}){% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                -
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {% if booking.payment %}
+                                ₹{{ booking.payment.amount }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if booking.payment %}
+                                {{ booking.payment.payment_status }}
+                            {% else %}
+                                Pending
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if booking.driving_licence %}
+                                <a href="{{ booking.driving_licence.url }}"
+                                   class="booking-licence-link"
+                                   target="_blank">
+                                    View File
+                                </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ booking.requirements|default:"-" }}
+                        </td>
 
                         <td class="database-actions">
 
-                            <a href="{% url 'database_edit' 'branch' branch.id %}"
+                            <a href="{% url 'update_booking' booking.id %}"
                                class="database-edit-button">
                                 Edit
                             </a>
 
                             <form method="POST"
-                                  action="{% url 'database_delete' 'branch' branch.id %}"
+                                  action="{% url 'delete_booking' booking.id %}"
                                   class="database-delete-form">
 
                                 {% csrf_token %}
 
                                 <button type="submit"
                                         class="database-delete-button"
-                                        onclick="return confirm('Delete this branch?');">
+                                        onclick="return confirm('Are you sure you want to delete this booking?');">
                                     Delete
                                 </button>
 
@@ -611,8 +662,8 @@
                     {% empty %}
 
                     <tr>
-                        <td colspan="5" class="database-empty">
-                            No branch records found.
+                        <td colspan="16" class="database-empty">
+                            No customer bookings found.
                         </td>
                     </tr>
 
@@ -624,11 +675,72 @@
 
         </div>
 
+        <!-- Branch Table -->
+        <div class="database-section">
+
+            <div class="database-section-heading">
+                <h2>Branches</h2>
+
+                <a href="{% url 'database_add' 'branch' %}"
+                   class="database-add-button">
+                    + Add Branch
+                </a>
+            </div>
+
+            <table class="database-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Branch ID</th>
+                        <th>Branch Name</th>
+                        <th>Location</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for branch in branches %}
+                    <tr>
+                        <td>{{ branch.id }}</td>
+                        <td>{{ branch.branch_id }}</td>
+                        <td>{{ branch.branch_name }}</td>
+                        <td>{{ branch.location }}</td>
+
+                        <td class="database-actions">
+                            <a href="{% url 'database_edit' 'branch' branch.id %}"
+                               class="database-edit-button">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'database_delete' 'branch' branch.id %}"
+                                  class="database-delete-form">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="database-delete-button"
+                                        onclick="return confirm('Delete this branch?');">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="database-empty">
+                            No branch records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
         <!-- Customer Table -->
         <div class="database-section">
 
             <div class="database-section-heading">
-                <h2>Customer Table</h2>
+                <h2>Customers</h2>
 
                 <a href="{% url 'database_add' 'customer' %}"
                    class="database-add-button">
@@ -637,7 +749,6 @@
             </div>
 
             <table class="database-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -650,9 +761,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for customer in customers %}
-
                     <tr>
                         <td>{{ customer.id }}</td>
                         <td>{{ customer.customer_id }}</td>
@@ -661,7 +770,6 @@
                         <td>{{ customer.phone }}</td>
 
                         <td class="database-actions">
-
                             <a href="{% url 'database_edit' 'customer' customer.id %}"
                                class="database-edit-button">
                                 Edit
@@ -670,32 +778,23 @@
                             <form method="POST"
                                   action="{% url 'database_delete' 'customer' customer.id %}"
                                   class="database-delete-form">
-
                                 {% csrf_token %}
-
                                 <button type="submit"
                                         class="database-delete-button"
                                         onclick="return confirm('Delete this customer?');">
                                     Delete
                                 </button>
-
                             </form>
-
                         </td>
                     </tr>
-
                     {% empty %}
-
                     <tr>
                         <td colspan="6" class="database-empty">
                             No customer records found.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
 
         </div>
@@ -704,7 +803,7 @@
         <div class="database-section">
 
             <div class="database-section-heading">
-                <h2>Payment Table</h2>
+                <h2>Payment</h2>
 
                 <a href="{% url 'database_add' 'payment' %}"
                    class="database-add-button">
@@ -713,7 +812,6 @@
             </div>
 
             <table class="database-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -728,9 +826,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for payment in payments %}
-
                     <tr>
                         <td>{{ payment.id }}</td>
                         <td>{{ payment.payment_id }}</td>
@@ -741,7 +837,6 @@
                         <td>{{ payment.payment_date }}</td>
 
                         <td class="database-actions">
-
                             <a href="{% url 'database_edit' 'payment' payment.id %}"
                                class="database-edit-button">
                                 Edit
@@ -750,32 +845,23 @@
                             <form method="POST"
                                   action="{% url 'database_delete' 'payment' payment.id %}"
                                   class="database-delete-form">
-
                                 {% csrf_token %}
-
                                 <button type="submit"
                                         class="database-delete-button"
                                         onclick="return confirm('Delete this payment?');">
                                     Delete
                                 </button>
-
                             </form>
-
                         </td>
                     </tr>
-
                     {% empty %}
-
                     <tr>
                         <td colspan="8" class="database-empty">
                             No payment records found.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
 
         </div>
@@ -784,7 +870,7 @@
         <div class="database-section">
 
             <div class="database-section-heading">
-                <h2>Extra Service Table</h2>
+                <h2>Extra Service</h2>
 
                 <a href="{% url 'database_add' 'service' %}"
                    class="database-add-button">
@@ -793,7 +879,6 @@
             </div>
 
             <table class="database-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -805,9 +890,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for service in services %}
-
                     <tr>
                         <td>{{ service.id }}</td>
                         <td>{{ service.service_id }}</td>
@@ -815,7 +898,6 @@
                         <td>₹{{ service.price }}</td>
 
                         <td class="database-actions">
-
                             <a href="{% url 'database_edit' 'service' service.id %}"
                                class="database-edit-button">
                                 Edit
@@ -824,32 +906,23 @@
                             <form method="POST"
                                   action="{% url 'database_delete' 'service' service.id %}"
                                   class="database-delete-form">
-
                                 {% csrf_token %}
-
                                 <button type="submit"
                                         class="database-delete-button"
                                         onclick="return confirm('Delete this service?');">
                                     Delete
                                 </button>
-
                             </form>
-
                         </td>
                     </tr>
-
                     {% empty %}
-
                     <tr>
                         <td colspan="5" class="database-empty">
                             No extra services found.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
 
         </div>
@@ -858,7 +931,7 @@
         <div class="database-section">
 
             <div class="database-section-heading">
-                <h2>Booking Service Table</h2>
+                <h2>Service Booking</h2>
 
                 <a href="{% url 'database_add' 'booking_service' %}"
                    class="database-add-button">
@@ -867,7 +940,6 @@
             </div>
 
             <table class="database-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -879,9 +951,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for item in booking_services %}
-
                     <tr>
                         <td>{{ item.id }}</td>
                         <td>{{ item.booking_id }}</td>
@@ -889,7 +959,6 @@
                         <td>{{ item.quantity }}</td>
 
                         <td class="database-actions">
-
                             <a href="{% url 'database_edit' 'booking_service' item.id %}"
                                class="database-edit-button">
                                 Edit
@@ -898,44 +967,33 @@
                             <form method="POST"
                                   action="{% url 'database_delete' 'booking_service' item.id %}"
                                   class="database-delete-form">
-
                                 {% csrf_token %}
-
                                 <button type="submit"
                                         class="database-delete-button"
                                         onclick="return confirm('Delete this booking service?');">
                                     Delete
                                 </button>
-
                             </form>
-
                         </td>
                     </tr>
-
                     {% empty %}
-
                     <tr>
                         <td colspan="5" class="database-empty">
                             No booking service records found.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
 
         </div>
 
     </main>
 
-    <!-- Booking Totals Data -->
     <script type="application/json" id="booking-totals-data">
         {{ booking_totals_json|default:"{}"|safe }}
     </script>
 
-    <!-- Payment Amount Calculation -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 

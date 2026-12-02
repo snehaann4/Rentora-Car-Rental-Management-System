@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 from .models import (
     Booking,
@@ -62,22 +63,39 @@ class BookingForm(forms.ModelForm):
         ]
 
         widgets = {
-            'pickup_date': forms.DateInput(attrs={'type': 'date'}),
-            'return_date': forms.DateInput(attrs={'type': 'date'}),
-            'requirements': forms.Textarea(attrs={'rows': 3}),
+            'pickup_date': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
+            'return_date': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
+            'requirements': forms.Textarea(
+                attrs={'rows': 3}
+            ),
             'driving_licence': forms.FileInput(),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Display ALL cars, including Available and Booked cars.
+        today = timezone.localdate()
+
+        self.fields['pickup_date'].widget.attrs['min'] = (
+            today.isoformat()
+        )
+
+        self.fields['return_date'].widget.attrs['min'] = (
+            today.isoformat()
+        )
+
+        # Display all cars.
+        # Availability will be checked using booking dates.
         self.fields['car_id'].choices = [
             ('', 'Select Car')
         ] + [
             (
                 car.car_id,
-                f'{car.brand} {car.model} - ₹{car.rent_per_day}/day ({car.status})'
+                f'{car.brand} {car.model} - ₹{car.rent_per_day}/day'
             )
             for car in Car.objects.all()
         ]
@@ -106,6 +124,17 @@ class BookingForm(forms.ModelForm):
         else:
             self.fields['driving_licence'].required = True
 
+    def clean_pickup_date(self):
+        pickup = self.cleaned_data.get('pickup_date')
+        today = timezone.localdate()
+
+        if pickup and pickup < today:
+            raise forms.ValidationError(
+                'Pickup date cannot be earlier than today.'
+            )
+
+        return pickup
+
     def clean_driving_licence(self):
         file = self.cleaned_data.get('driving_licence')
 
@@ -132,7 +161,8 @@ class BookingForm(forms.ModelForm):
         return_date = cleaned_data.get('return_date')
 
         if pickup and return_date and return_date <= pickup:
-            raise forms.ValidationError(
+            self.add_error(
+                'return_date',
                 'Return date must be after pickup date.'
             )
 
@@ -163,13 +193,14 @@ class CarForm(forms.ModelForm):
             'car_type',
             'seats',
             'rent_per_day',
-            'status',
             'image',
             'branch'
         ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields['image'].required = False
 
         self.fields['branch'].required = True
         self.fields['branch'].empty_label = 'Select a Branch'

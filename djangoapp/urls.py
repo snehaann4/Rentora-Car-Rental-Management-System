@@ -19,6 +19,7 @@ urlpatterns = [
 
     # Bookings
     path('booking/', views.booking, name='booking'),
+    path('my-bookings/', views.my_bookings, name='my_bookings'),
     path('update/<int:id>/', views.update_booking, name='update_booking'),
     path('delete/<int:id>/', views.delete_booking, name='delete_booking'),
 
@@ -73,7 +74,4 @@ urlpatterns = [
         views.database_delete,
         name='database_delete'
     ),
-
-    
-
 ]

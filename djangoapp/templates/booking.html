@@ -9,7 +9,7 @@
     <title>Rentora | Book Your Car</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=11">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=12">
 
     <style>
         :root {
@@ -527,14 +527,20 @@
     </header>
 
     <!-- Navigation -->
-    <nav>
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'cars' %}">Available Cars</a>
-        <a href="{% url 'booking' %}">Booking</a>
+    
+<nav>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'cars' %}">Available Cars</a>
+    <a href="{% url 'booking' %}">Booking</a>
 
-        {% if is_admin %}
-            <a href="{% url 'admin_dashboard' %}">← Back to Admin Dashboard</a>
-        {% endif %}
+    {% if user.is_authenticated and not is_admin %}
+        <a href="{% url 'my_bookings' %}">My Bookings</a>
+    {% endif %}
+
+    {% if is_admin %}
+        <a href="{% url 'admin_dashboard' %}">← Back to Admin Dashboard</a>
+    {% endif %}
+
 
         {% if user.is_authenticated %}
             <form method="POST" action="{% url 'logout' %}" style="display:inline;">
@@ -614,7 +620,7 @@
                     <label for="id_car_id">Select Car:</label>
 
                     <select name="car_id" id="id_car_id" required>
-                        <option value="" data-rate="0" data-status="">
+                        <option value="" data-rate="0">
                             Select a Car
                         </option>
 
@@ -622,14 +628,12 @@
                             <option
                                 value="{{ car.car_id }}"
                                 data-rate="{{ car.rent_per_day }}"
-                                data-status="{{ car.status|lower }}"
-                                data-current-booking-car="{% if booking and booking.rented_car_id == car.id %}true{% else %}false{% endif %}"
                                 {% if form.car_id.value|stringformat:"s" == car.car_id|stringformat:"s" %}
                                     selected
                                 {% endif %}
                             >
                                 {{ car.car_id }} - {{ car.brand }} {{ car.model }}
-                                (₹{{ car.rent_per_day }}/day - {{ car.status }})
+                                (₹{{ car.rent_per_day }}/day)
                             </option>
                         {% endfor %}
                     </select>
@@ -817,7 +821,7 @@
 
             <p>
                 <strong>02. Choose Your Car</strong><br>
-                Select your preferred vehicle from the available cars.
+                Select your preferred vehicle. Availability is checked using your selected rental dates.
             </p>
 
             <p>
@@ -827,7 +831,7 @@
 
             <p>
                 <strong>04. Rental Period</strong><br>
-                Select your pickup date and return date carefully.
+                Pickup must be today or a future date. Return must be after pickup.
             </p>
 
             <p>
@@ -849,6 +853,9 @@
     <footer>
         <p>&copy; 2026 Rentora. All rights reserved.</p>
     </footer>
+
+    <!-- Django booking availability data -->
+    {{ availability_data|json_script:"car-availability-data" }}
 
     <!-- Safely pass selected services from Django to JavaScript -->
     {{ selected_services|json_script:"selected-services-data" }}
@@ -884,7 +891,103 @@
                 "carAvailabilityWarning"
             );
 
-            // Display warning and scroll to car selection
+            // Read existing booking dates supplied by Django
+            const availabilityElement = document.getElementById(
+                "car-availability-data"
+            );
+
+            const availabilityData = availabilityElement
+                ? JSON.parse(availabilityElement.textContent)
+                : [];
+
+            // Get today's date using the browser's local date
+            function getToday() {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, "0");
+                const day = String(today.getDate()).padStart(2, "0");
+
+                return `${year}-${month}-${day}`;
+            }
+
+            const today = getToday();
+
+            // Prevent selecting a past pickup date
+            pickupDate.min = today;
+
+            // Return date must be after pickup date
+            function updateReturnMinimum() {
+
+                const minimumReturn = pickupDate.value
+                    ? pickupDate.value
+                    : today;
+
+                returnDate.min = minimumReturn;
+
+                if (returnDate.value && returnDate.value <= pickupDate.value) {
+                    returnDate.setCustomValidity(
+                        "Return date must be after pickup date."
+                    );
+                } else {
+                    returnDate.setCustomValidity("");
+                }
+            }
+
+            // Show or hide availability warning
+            function updateAvailabilityWarning() {
+
+                const selectedCar = carSelect.value;
+                const pickup = pickupDate.value;
+                const returnValue = returnDate.value;
+
+                carAvailabilityWarning.style.display = "none";
+                carAvailabilityWarning.textContent = "";
+
+                if (!selectedCar || !pickup || !returnValue) {
+                    return false;
+                }
+
+                if (pickup < today) {
+                    carAvailabilityWarning.textContent =
+                        "Pickup date cannot be in the past.";
+
+                    carAvailabilityWarning.style.display = "block";
+                    return true;
+                }
+
+                if (returnValue <= pickup) {
+                    carAvailabilityWarning.textContent =
+                        "Return date must be after pickup date.";
+
+                    carAvailabilityWarning.style.display = "block";
+                    return true;
+                }
+
+                // Check whether another booking overlaps these dates
+                const hasConflict = availabilityData.some(function (item) {
+
+                    return (
+                        String(item.car_id) === String(selectedCar) &&
+                        item.pickup_date < returnValue &&
+                        item.return_date > pickup
+                    );
+
+                });
+
+                if (hasConflict) {
+
+                    carAvailabilityWarning.textContent =
+                        "This car is already booked for the selected dates. Please choose another car or different dates.";
+
+                    carAvailabilityWarning.style.display = "block";
+
+                    return true;
+                }
+
+                return false;
+            }
+
+            // Show warning and scroll to car selection
             function showCarWarning(message) {
 
                 carAvailabilityWarning.textContent = message;
@@ -898,7 +1001,7 @@
                 carSelect.focus({ preventScroll: true });
             }
 
-            // Check whether Django has returned a booked-car warning
+            // Check whether Django has returned a booking warning
             const backendWarning = document.querySelector(
                 "#carSelectionSection .booking-alert.warning"
             );
@@ -910,36 +1013,64 @@
                 });
             }
 
-            // Clear warning when a different car is selected
+            // Recheck availability when car or dates change
             carSelect.addEventListener("change", function () {
-                carAvailabilityWarning.style.display = "none";
-                carAvailabilityWarning.textContent = "";
+                updateAvailabilityWarning();
+                calculateEstimate();
+            });
+
+            pickupDate.addEventListener("change", function () {
+                updateReturnMinimum();
+                updateAvailabilityWarning();
+                calculateEstimate();
+            });
+
+            returnDate.addEventListener("change", function () {
+                updateReturnMinimum();
+                updateAvailabilityWarning();
                 calculateEstimate();
             });
 
             // Booking validation
             bookingForm.addEventListener("submit", function (event) {
 
-                const selectedOption =
-                    carSelect.options[carSelect.selectedIndex];
+                updateReturnMinimum();
 
-                const selectedStatus = (
-                    selectedOption.dataset.status || ""
-                ).toLowerCase();
+                if (pickupDate.value < today) {
+                    event.preventDefault();
 
-                const isCurrentBookingCar =
-                    selectedOption.dataset.currentBookingCar === "true";
+                    showCarWarning(
+                        "Pickup date cannot be in the past. Please select today or a future date."
+                    );
+
+                    pickupDate.focus();
+                    return;
+                }
 
                 if (
-                    selectedStatus !== "available" &&
-                    selectedStatus !== "" &&
-                    !isCurrentBookingCar
+                    !pickupDate.value ||
+                    !returnDate.value ||
+                    returnDate.value <= pickupDate.value
                 ) {
                     event.preventDefault();
 
                     showCarWarning(
-                        "This car is already booked or unavailable. Please select another car."
+                        "Please select valid dates. The return date must be after the pickup date."
                     );
+
+                    returnDate.focus();
+                    return;
+                }
+
+                const hasConflict = updateAvailabilityWarning();
+
+                if (hasConflict) {
+                    event.preventDefault();
+
+                    carSelectionSection.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
 
                     return;
                 }
@@ -950,37 +1081,36 @@
                     licenceWarning.textContent = "";
                 }
 
-                if (!licenceInput || licenceInput.files.length === 0) {
-                    return;
-                }
+                if (licenceInput && licenceInput.files.length > 0) {
 
-                const file = licenceInput.files[0];
-                const allowedExtensions = ["jpg", "jpeg", "png", "pdf"];
-                const extension = file.name.split(".").pop().toLowerCase();
+                    const file = licenceInput.files[0];
+                    const allowedExtensions = ["jpg", "jpeg", "png", "pdf"];
+                    const extension = file.name.split(".").pop().toLowerCase();
 
-                let warningMessage = "";
+                    let warningMessage = "";
 
-                if (!allowedExtensions.includes(extension)) {
-                    warningMessage =
-                        "Invalid driving licence file! Only JPG, JPEG, PNG and PDF files are allowed.";
-                }
-                else if (file.size > 5 * 1024 * 1024) {
-                    warningMessage =
-                        "File size exceeds 5 MB. Please choose a smaller file.";
-                }
+                    if (!allowedExtensions.includes(extension)) {
+                        warningMessage =
+                            "Invalid driving licence file! Only JPG, JPEG, PNG and PDF files are allowed.";
+                    }
+                    else if (file.size > 5 * 1024 * 1024) {
+                        warningMessage =
+                            "File size exceeds 5 MB. Please choose a smaller file.";
+                    }
 
-                if (warningMessage) {
-                    event.preventDefault();
+                    if (warningMessage) {
+                        event.preventDefault();
 
-                    licenceWarning.textContent = warningMessage;
-                    licenceWarning.style.display = "block";
+                        licenceWarning.textContent = warningMessage;
+                        licenceWarning.style.display = "block";
 
-                    licenceWarning.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start"
-                    });
+                        licenceWarning.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
 
-                    licenceInput.focus();
+                        licenceInput.focus();
+                    }
                 }
 
             });
@@ -1087,8 +1217,10 @@
                 totalDisplay.textContent = formatRupees(total);
             }
 
-            pickupDate.addEventListener("change", calculateEstimate);
-            returnDate.addEventListener("change", calculateEstimate);
+            // Initial date setup and calculations
+            updateReturnMinimum();
+            updateAvailabilityWarning();
+            calculateEstimate();
 
             document.querySelectorAll(
                 'input[name="services"], input[name^="quantity_"]'
@@ -1096,8 +1228,6 @@
                 element.addEventListener("change", calculateEstimate);
                 element.addEventListener("input", calculateEstimate);
             });
-
-            calculateEstimate();
 
         });
 

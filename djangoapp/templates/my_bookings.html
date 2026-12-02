@@ -1,0 +1,218 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="my-bookings-page">
+
+    <style>
+        .my-bookings-page {
+            padding: 30px 5%;
+            color: #222;
+        }
+
+        .my-bookings-page h2 {
+            color: #e87524;
+            margin-bottom: 20px;
+        }
+
+        .my-bookings-page .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .my-bookings-page table {
+            width: 100%;
+            min-width: 1400px;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        .my-bookings-page th,
+        .my-bookings-page td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .my-bookings-page th {
+            background: #222;
+            color: white;
+        }
+
+        .my-bookings-page tr:nth-child(even) {
+            background: #f7f3ed;
+        }
+
+        .my-bookings-page a {
+            color: #d96516;
+            font-weight: bold;
+        }
+
+        .my-bookings-page .empty-message {
+            padding: 25px;
+            background: #f7f3ed;
+            border-radius: 8px;
+        }
+
+        .my-bookings-page .book-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 11px 20px;
+            background: #e87524;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .booking-support {
+            margin-top: 30px;
+            padding: 22px;
+            background: #fff7ed;
+            border: 1px solid #f4c27a;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .booking-support h3 {
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .booking-support p {
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .booking-support a {
+            color: #d97706;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .booking-support a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <h2>My Bookings</h2>
+
+    <p>
+        Welcome, <strong>{{ request.user.username }}</strong>!
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if bookings %}
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Car ID</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Pickup Location</th>
+                        <th>Payment Method</th>
+                        <th>Requirements</th>
+                        <th>Extra Services</th>
+                        <th>Amount to Pay</th>
+                        <th>Payment Status</th>
+                        <th>Driving Licence</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td>{{ booking.customer.customer_name }}</td>
+                            <td>{{ booking.customer.email }}</td>
+                            <td>{{ booking.customer.phone }}</td>
+                            <td>{{ booking.rented_car.car_id }}</td>
+                            <td>{{ booking.pickup_date }}</td>
+                            <td>{{ booking.return_date }}</td>
+                            <td>{{ booking.pickup_location }}</td>
+                            <td>{{ booking.payment.payment_method }}</td>
+                            <td>{{ booking.requirements|default:"-" }}</td>
+
+                            <td>
+                                {% for item in booking.booking_services.all %}
+                                    {{ item.service.service_name }}
+                                    ({{ item.quantity }})<br>
+                                {% empty %}
+                                    -
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {% if booking.payment %}
+                                    ₹{{ booking.payment.amount }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if booking.payment %}
+                                    {{ booking.payment.payment_status }}
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if booking.driving_licence %}
+                                    <a href="{{ booking.driving_licence.url }}" download>
+                                        Download
+                                    </a>
+                                {% else %}
+                                    Not uploaded
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Customer Support Message -->
+        <div class="booking-support">
+            <h3>Need Help With Your Booking?</h3>
+
+            <p>
+                If you have any queries or need assistance with your booking,
+                please contact our admin team.
+            </p>
+
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=admin@rentora.com"
+               target="_blank" rel="noopener">
+                Contact Admin: admin@rentora.com
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No bookings found.</h3>
+            <p>You have not made any bookings yet.</p>
+            <a href="{% url 'booking' %}" class="book-button">
+                Book a Car
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
